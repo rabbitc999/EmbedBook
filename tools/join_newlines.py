@@ -26,7 +26,13 @@ import sys
 
 
 def is_chinese_char(ch):
-    """判断是否为中文字符或中文标点。"""
+    """判断是否为中文字符或中文标点。
+
+    Args:
+        ch: 单个字符。
+    Returns:
+        bool: 落在中日韩统一表意文字或中文标点区时为 True。
+    """
     point = ord(ch)
     return (
         0x4E00 <= point <= 0x9FFF or
@@ -38,7 +44,13 @@ def is_chinese_char(ch):
 
 
 def join_lines(lines):
-    """合并组内连续行；中文相接不加空格，其他情况加一个空格。"""
+    """合并组内连续行；中文相接不加空格，其他情况加一个空格。
+
+    Args:
+        lines: 同一段落中的字符串行列表。
+    Returns:
+        str: 拼接后的单行文本。
+    """
     result = ""
     for line in lines:
         text = line.strip()
@@ -47,6 +59,7 @@ def join_lines(lines):
         if not result:
             result = text
             continue
+        # 中文之间不应插入英文空格，否则会破坏排版；中英混排则补一个空格
         if is_chinese_char(result[-1]) and is_chinese_char(text[0]):
             result += text
         else:
@@ -55,7 +68,13 @@ def join_lines(lines):
 
 
 def is_hard_boundary(line):
-    """结构行：单独保留，避免破坏环境/注释。"""
+    """结构行：单独保留，避免破坏环境/注释。
+
+    Args:
+        line: 原始文本行。
+    Returns:
+        bool: 属于 LaTeX 注释、环境定界符或表格线时返回 True。
+    """
     text = line.strip()
     return (
         text.startswith("%") or
@@ -69,12 +88,27 @@ def is_hard_boundary(line):
 
 
 def is_row_terminator(line):
-    """表格/矩阵行结束标记。"""
+    """表格/矩阵行结束标记。
+
+    Args:
+        line: 原始文本行。
+    Returns:
+        bool: 行尾为 LaTeX 双反斜杠时返回 True。
+    """
     return line.rstrip().endswith("\\\\")
 
 
 def process_text(text):
-    """对整段文本执行换行规范化，返回处理后的文本。"""
+    """对整段文本执行换行规范化，返回处理后的文本。
+
+    逐行扫描并维护代码块/列表/段落状态；代码块内部原样保留，正文按组交给
+    join_lines 合并，避免改变 LaTeX 结构和代码语义。
+
+    Args:
+        text: 待规范化的完整文本。
+    Returns:
+        str: 规范化后的文本。
+    """
     lines = text.splitlines()
     output = []
     buffer_lines = []
@@ -84,13 +118,21 @@ def process_text(text):
     tikz_depth = 0
 
     def flush_prose():
-        """把普通正文组输出。"""
+        """把普通正文组输出。
+
+        Returns:
+            无返回值；直接向闭包中的 output 列表追加结果。
+        """
         if buffer_lines:
             output.append(join_lines(buffer_lines))
             buffer_lines.clear()
 
     def flush_item():
-        """把列表项（含续行）合并输出。"""
+        """把列表项（含续行）合并输出。
+
+        Returns:
+            无返回值；直接向闭包中的 output 列表追加结果。
+        """
         nonlocal item_lines
         if item_lines:
             output.append(join_lines(item_lines))
@@ -188,12 +230,23 @@ def process_text(text):
 
 
 def process_file(path):
-    """读取文件并返回规范化文本。"""
+    """读取文件并返回规范化文本。
+
+    Args:
+        path: 输入文件路径，按 UTF-8 读取。
+    Returns:
+        str: 规范化后的文本内容。
+    """
     with io.open(path, "r", encoding="utf-8") as file_handle:
         return process_text(file_handle.read())
 
 
 def main():
+    """解析命令行参数并执行换行规范化。
+
+    Returns:
+        int: 固定返回 0，表示执行成功。
+    """
     parser = argparse.ArgumentParser(
         description="LaTeX/Markdown 换行规范化工具"
     )

@@ -1,6 +1,10 @@
 #include "stm32f10x.h" // 包含STM32F10x系列微控制器的设备头文件
 
 // 按键初始化
+/**
+ * @brief 初始化按键 GPIO 为上拉输入
+ * @return 无返回值（void）
+ */
 void KEY_Init(void)
 {
     /* 开启时钟 */
@@ -15,6 +19,10 @@ void KEY_Init(void)
 }
 
 /* 读取KEY1按键值 */
+/**
+ * @brief 读取 KEY1 引脚电平（按下返回 1）
+ * @return 函数返回值（具体含义见实现）
+ */
 uint8_t KEY1_Get(void)
 {
     /* 检测按键是否按下 */
@@ -26,6 +34,10 @@ uint8_t KEY1_Get(void)
 }
 
 /* 读取KEY2按键值 */
+/**
+ * @brief 读取 KEY2 引脚电平（按下返回 1）
+ * @return 函数返回值（具体含义见实现）
+ */
 uint8_t KEY2_Get(void)
 {
     /* 检测按键是否按下 */
@@ -37,6 +49,10 @@ uint8_t KEY2_Get(void)
 }
 
 /* 读取KEY3按键值 */
+/**
+ * @brief 读取 KEY3 引脚电平（按下返回 1）
+ * @return 函数返回值（具体含义见实现）
+ */
 uint8_t KEY3_Get(void)
 {
     /* 检测按键是否按下 */
@@ -48,6 +64,10 @@ uint8_t KEY3_Get(void)
 }
 
 /* 读取KEY4按键值 */
+/**
+ * @brief 读取 KEY4 引脚电平（按下返回 1）
+ * @return 函数返回值（具体含义见实现）
+ */
 uint8_t KEY4_Get(void)
 {
     /* 检测按键是否按下 */

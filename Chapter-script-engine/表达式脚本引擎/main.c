@@ -2,6 +2,11 @@
 #include <string.h>
 #include "expr_parser.h"
 
+/**
+ * @brief  把表达式错误码映射为中文说明字符串
+ * @param  err 错误码
+ * @retval 错误说明字符串
+ */
 static const char *Expr_ErrorString(int8_t err)
 {
     switch (err) {
@@ -15,6 +20,10 @@ static const char *Expr_ErrorString(int8_t err)
     }
 }
 
+/**
+ * @brief  表达式解析器演示：设置变量后依次求值一组表达式并打印结果
+ * @retval 0 程序正常结束
+ */
 int main(void)
 {
     ExprContext_T ctx;

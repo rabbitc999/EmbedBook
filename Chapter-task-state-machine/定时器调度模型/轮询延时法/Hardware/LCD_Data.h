@@ -9,6 +9,9 @@ extern const uint8_t LCD_F16X08[][16];
 extern const uint8_t LCD_F24X12[][48];
 extern const uint8_t LCD_F32X16[][64];
 
+/**
+ * @brief 单个 16x16 中文字模：Data 为 32 字节点阵，Index 为 GB2312 编码
+ */
 typedef struct LCD_CH1616
 {
     uint8_t Data[32];

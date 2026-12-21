@@ -13,7 +13,11 @@
 #include <stdint.h>
 #include <stddef.h>
 
-/* 测试 1：调用非法函数指针 */
+/**
+ * @brief  测试 1：调用非法函数指针，制造取指错误
+ * @param  无
+ * @return 无返回值
+ */
 static void HardFault_TestBadFunctionPointer(void)
 {
     typedef void (*BadFunction_T)(void);
@@ -22,7 +26,11 @@ static void HardFault_TestBadFunctionPointer(void)
     pBadFunction();      /* PC 会跳转到 0xDEADBEEF，触发取指错误/UsageFault */
 }
 
-/* 测试 2：非对齐内存访问 */
+/**
+ * @brief  测试 2：用非 4 字节对齐的地址访问 uint32_t，触发 UNALIGNED 异常
+ * @param  无
+ * @return 无返回值
+ */
 static void HardFault_TestUnalignedAccess(void)
 {
     uint8_t buffer[8];
@@ -35,7 +43,11 @@ static void HardFault_TestUnalignedAccess(void)
     *pUnaligned = 0x12345678u;  /* UNALIGNED 位会置位 */
 }
 
-/* 测试 3：非法地址指针 */
+/**
+ * @brief  测试 3：向无效存储地址写数据，触发 BusFault 并观察 BFAR
+ * @param  无
+ * @return 无返回值
+ */
 static void HardFault_TestInvalidAddress(void)
 {
     /* 0xA0000000 不属于 STM32H743 有效地址映射 */
@@ -48,6 +60,7 @@ static void HardFault_TestInvalidAddress(void)
  * @brief  运行指定的 HardFault 测试用例
  * @param  caseIndex 1-非法函数指针；2-非对齐访问；3-非法地址
  * @retval 无
+ * @return 无返回值
  * @note   本函数不会返回，MCU 会停在 HardFault_Handler
  */
 void HardFault_TestRun(uint8_t caseIndex)

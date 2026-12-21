@@ -6,6 +6,11 @@
 
 #include "device.h"
 
+/**
+ * @brief  经由函数指针分发初始化调用，空指针被安全忽略
+ * @param  pDevice 设备对象指针
+ * @return 无返回值
+ */
 void Device_Init(Device_T *pDevice)
 {
     if ((pDevice != NULL) && (pDevice->pfnInit != NULL)) {
@@ -13,6 +18,13 @@ void Device_Init(Device_T *pDevice)
     }
 }
 
+/**
+ * @brief  经由函数指针分发读调用
+ * @param  pDevice 设备对象指针
+ * @param  pBuffer 接收缓冲区
+ * @param  length 读取长度
+ * @return 无返回值
+ */
 void Device_Read(Device_T *pDevice, uint8_t *pBuffer, uint16_t length)
 {
     if ((pDevice != NULL) && (pDevice->pfnRead != NULL)) {
@@ -20,6 +32,13 @@ void Device_Read(Device_T *pDevice, uint8_t *pBuffer, uint16_t length)
     }
 }
 
+/**
+ * @brief  经由函数指针分发写调用
+ * @param  pDevice 设备对象指针
+ * @param  pBuffer 待写入数据
+ * @param  length 写入长度
+ * @return 无返回值
+ */
 void Device_Write(Device_T *pDevice, const uint8_t *pBuffer, uint16_t length)
 {
     if ((pDevice != NULL) && (pDevice->pfnWrite != NULL)) {

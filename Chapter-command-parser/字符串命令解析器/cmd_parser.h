@@ -23,7 +23,7 @@ extern "C" {
 #define CMD_ERR_NOT_FOUND      -5
 #define CMD_ERR_EXEC           -6
 
-/* 动态参数类型 */
+/** 参数动态类型：按 token 内容自动识别，而非由调用方显式声明 */
 typedef enum __ParamType_T
 {
     PARAM_TYPE_NONE = 0,
@@ -36,6 +36,7 @@ typedef enum __ParamType_T
 /* 动态类型参数：既保留原始字符串，也保留解析后的数值。
  * 三个数值字段刻意不放进联合体，因为 INT_PARAM 可能希望把
  * "3.9" 直接当 3 读取，而 FLOAT_PARAM 又希望把 "12" 当 12.0 读取。 */
+/** 动态参数：原始文本 + 三种解释视图，便于 handler 按需取值 */
 typedef struct __Param_T
 {
     ParamType_T type;              /* 识别出的参数类型 */
@@ -52,10 +53,10 @@ typedef struct __Param_T
 #define FLOAT_PARAM(argv, index) ((argv)[(index)].floatValue)
 #define STR_PARAM(argv, index)   ((argv)[(index)].text)
 
-/* 命令处理函数类型：argv[0] 为命令名，argv[1..] 为动态类型参数 */
+/** 命令处理函数：argv[0] 为命令名，后续为已解析参数，返回错误码 */
 typedef int8_t (*CmdHandler_F)(uint8_t argc, Param_T *argv);
 
-/* 命令表项 */
+/** 命令表项：名称、处理函数与占用标记 */
 typedef struct __CmdItem_T
 {
     char name[CMD_NAME_MAX];  /* 命令名 */
@@ -63,25 +64,44 @@ typedef struct __CmdItem_T
     uint8_t used;             /* 是否已被注册 */
 } CmdItem_T;
 
-/* 命令解析器结构体 */
+/** 命令解析器：线性探测哈希表，容量固定便于静态分配 */
 typedef struct __CmdParser_T
 {
     CmdItem_T table[CMD_TABLE_CAP]; /* 哈希表：线性探测 */
     uint8_t count;                  /* 已注册命令数 */
 } CmdParser_T;
 
-/* 初始化解析器 */
+/**
+ * @brief  清空命令表并复位计数器
+ * @param  pParser 解析器句柄
+ * @return CMD_ERR_OK 成功；CMD_ERR_EMPTY 参数为空
+ */
 int8_t Cmd_ParserInit(CmdParser_T *pParser);
 
-/* 注册命令 */
+/**
+ * @brief  注册命令；同名命令会覆盖原处理函数
+ * @param  pParser 解析器句柄
+ * @param  pCmdName 命令名
+ * @param  handler 处理函数
+ * @return 错误码，见 CMD_ERR_* 定义
+ */
 int8_t Cmd_ParserRegister(CmdParser_T *pParser,
                           const char *pCmdName,
                           CmdHandler_F handler);
 
-/* 解析并执行一行命令 */
+/**
+ * @brief  切分命令行、识别参数类型并调用对应处理函数
+ * @param  pParser 解析器句柄
+ * @param  pLine 原始命令行文本（函数内部会拷贝到缓冲区后修改）
+ * @return 错误码；处理函数的返回值原样透传
+ */
 int8_t Cmd_ParserRun(CmdParser_T *pParser, const char *pLine);
 
-/* 获取参数类型的字符串名（调试输出用） */
+/**
+ * @brief  把参数类型转换为便于打印的名称
+ * @param  type 参数类型
+ * @return 类型名字符串常量
+ */
 const char *Cmd_ParamTypeName(ParamType_T type);
 
 #ifdef __cplusplus

@@ -7,12 +7,24 @@
  * ============================================================ */
 
 /* LED 命令：LED_CMD(int n) */
+/**
+ * @brief  业务层 LED 控制示例函数
+ * @param  n 要输出的 LED 编号
+ * @return 无返回值
+ */
 static void Led_Cmd(int n)
 {
     printf("LED_CMD(%d)\n", n);
 }
 
 /* 小车运动命令：Car_Run(float x, float y, float speed) */
+/**
+ * @brief  业务层小车运动示例函数
+ * @param  x X 方向速度
+ * @param  y Y 方向速度
+ * @param  speed 整体速度系数
+ * @return 无返回值
+ */
 static void Car_Run(float x, float y, float speed)
 {
     printf("Car_Run(x=%.2f, y=%.2f, speed=%.2f)\n", x, y, speed);
@@ -23,6 +35,12 @@ static void Car_Run(float x, float y, float speed)
  * ============================================================ */
 
 /* help */
+/**
+ * @brief  help 命令处理函数：打印支持的命令列表
+ * @param  argc 参数个数（未使用）
+ * @param  argv 参数数组（未使用）
+ * @return CMD_ERR_OK
+ */
 static int8_t Cmd_HandleHelp(uint8_t argc, Param_T *argv)
 {
     (void)argc;
@@ -38,6 +56,12 @@ static int8_t Cmd_HandleHelp(uint8_t argc, Param_T *argv)
 }
 
 /* 字符串参数示例：led on / led off */
+/**
+ * @brief  led 命令处理函数：用 STR_PARAM 读取字符串参数
+ * @param  argc 参数个数
+ * @param  argv 参数数组
+ * @return CMD_ERR_OK 成功；CMD_ERR_EXEC 参数缺失或状态非法
+ */
 static int8_t Cmd_HandleLed(uint8_t argc, Param_T *argv)
 {
     if (argc < 2u) {
@@ -57,6 +81,12 @@ static int8_t Cmd_HandleLed(uint8_t argc, Param_T *argv)
 }
 
 /* 整数参数示例：intcmd 7 -> LED_CMD(7) */
+/**
+ * @brief  intcmd 命令处理函数：把参数按 int 视图传给业务函数
+ * @param  argc 参数个数
+ * @param  argv 参数数组
+ * @return CMD_ERR_OK 成功；CMD_ERR_EXEC 参数缺失
+ */
 static int8_t Cmd_HandleIntCmd(uint8_t argc, Param_T *argv)
 {
     if (argc < 2u) {
@@ -68,6 +98,12 @@ static int8_t Cmd_HandleIntCmd(uint8_t argc, Param_T *argv)
 }
 
 /* 浮点参数示例：car 1.5 2.5 0.8 -> Car_Run(...) */
+/**
+ * @brief  car 命令处理函数：整数文本也能自动以 float 视图读取
+ * @param  argc 参数个数
+ * @param  argv 参数数组
+ * @return CMD_ERR_OK 成功；CMD_ERR_EXEC 参数不足
+ */
 static int8_t Cmd_HandleCar(uint8_t argc, Param_T *argv)
 {
     if (argc < 4u) {
@@ -81,6 +117,12 @@ static int8_t Cmd_HandleCar(uint8_t argc, Param_T *argv)
 }
 
 /* 整数加法：add 12 30 */
+/**
+ * @brief  add 命令处理函数：演示两个整数参数求和
+ * @param  argc 参数个数
+ * @param  argv 参数数组
+ * @return CMD_ERR_OK 成功；CMD_ERR_EXEC 参数不足
+ */
 static int8_t Cmd_HandleAdd(uint8_t argc, Param_T *argv)
 {
     int a = 0;
@@ -97,6 +139,12 @@ static int8_t Cmd_HandleAdd(uint8_t argc, Param_T *argv)
 }
 
 /* 查看动态类型识别结果 */
+/**
+ * @brief  types 命令处理函数：打印每个 token 被识别出的动态类型
+ * @param  argc 参数个数
+ * @param  argv 参数数组
+ * @return CMD_ERR_OK 成功；CMD_ERR_EXEC 参数不足
+ */
 static int8_t Cmd_HandleShowTypes(uint8_t argc, Param_T *argv)
 {
     uint8_t index = 1;
@@ -114,6 +162,11 @@ static int8_t Cmd_HandleShowTypes(uint8_t argc, Param_T *argv)
     return CMD_ERR_OK;
 }
 
+/**
+ * @brief  注册示例命令并逐条执行测试用例
+ * @param  无
+ * @return 0 表示程序正常结束
+ */
 int main(void)
 {
     CmdParser_T parser;

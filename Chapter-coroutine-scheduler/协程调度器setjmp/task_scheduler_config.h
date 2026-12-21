@@ -10,10 +10,10 @@
 #ifndef __TASK_SCHEDULER_CONFIG_H
 #define __TASK_SCHEDULER_CONFIG_H
 
-/* 最大独立栈任务数 */
+/** 独立栈任务最大数量，决定 TCB 池容量 */
 #define TASK_MAX_UNIQUE_TASK              2
 
-/* 最大共享栈任务数 */
+/** 共享栈任务最大数量，决定备份缓冲区数量 */
 #define TASK_MAX_SHARED_TASK              6
 
 #if (TASK_MAX_SHARED_TASK > 0)

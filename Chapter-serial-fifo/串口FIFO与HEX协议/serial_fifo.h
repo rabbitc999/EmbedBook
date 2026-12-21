@@ -7,7 +7,10 @@
 extern "C" {
 #endif
 
-/* 循环队列结构体 */
+/**
+ * @brief 串口循环队列：读写指针回绕实现环形缓冲
+ * @note  StartIndex/EndIndex 由中断与主循环分别访问，故用 volatile 修饰
+ */
 typedef struct __SerialFifo_T
 {
     uint8_t  *Buffer;         /* 接收缓冲区数组 */
@@ -18,20 +21,42 @@ typedef struct __SerialFifo_T
     uint16_t TempBufferSize;  /* 临时缓冲区大小 */
 } SerialFifo_T;
 
-/* 初始化 FIFO */
+/**
+ * @brief  初始化 FIFO 句柄并清空读写指针
+ * @param  pFifo FIFO 句柄
+ * @param  pBuffer 缓冲区首地址
+ * @param  size 缓冲区大小
+ * @return 无返回值
+ */
 void Serial_FifoInit(SerialFifo_T *pFifo,
                      uint8_t *pBuffer,
                      uint16_t size);
 
-/* 获取待读长度 */
+/**
+ * @brief  获取 FIFO 中未读字节数
+ * @param  pFifo FIFO 句柄
+ * @return 待读字节数
+ */
 uint32_t Serial_GetFifoLength(SerialFifo_T *pFifo);
 
-/* 写入，返回实际写入长度 */
+/**
+ * @brief  向 FIFO 写入数据，跨缓冲区末尾时分段拷贝
+ * @param  pFifo FIFO 句柄
+ * @param  pData 待写入数据
+ * @param  length 数据长度
+ * @return 实际写入长度；空间不足返回 0
+ */
 uint8_t Serial_FifoWriteBuffer(SerialFifo_T *pFifo,
                                uint8_t *pData,
                                uint8_t length);
 
-/* 读出，返回实际读出长度 */
+/**
+ * @brief  从 FIFO 读出数据，跨缓冲区末尾时分段拷贝
+ * @param  pFifo FIFO 句柄
+ * @param  pData 接收缓冲区
+ * @param  length 期望读取长度
+ * @return 实际读出的字节数
+ */
 uint32_t Serial_FifoReadBuffer(SerialFifo_T *pFifo,
                                uint8_t *pData,
                                uint32_t length);

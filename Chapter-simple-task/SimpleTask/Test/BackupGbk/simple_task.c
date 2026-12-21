@@ -12,6 +12,7 @@ static TaskList_T s_TaskList; /* 任务池 */
  * @param taskPtr 任务标签
  * @note 1. 任务已在队列（isInMsgQuene=1）时忽略；2. 队列满时入队失败；
  *       3. 入队成功后设置isInMsgQuene=1，重置超时计数器
+ * @return 无返回值
  */
 void Task_QueueEnqueue(Task_T *taskPtr)
 {
@@ -119,6 +120,7 @@ static uint8_t Task_IsNotNormalFlag(Task_T *taskPtr)
  * 1. 更新所有等待/运行任务的计时器
  * 2. 将计时达到周期的任务置为运行状态
  * 3. 自动修复异常状态任务
+ * @return 无返回值
  */
 void Task_Tick(void)
 {
@@ -168,6 +170,8 @@ void Task_Tick(void)
  * 1. 执行处于运行状态的任务
  * 2. 处理任务回调返回值
  * 3. 管理任务状态转换
+ * @param taskPtr 待执行的任务控制块指针
+ * @return 无返回值
  */
 void Task_RunTask(Task_T *taskPtr)
 {
@@ -280,6 +284,7 @@ void Task_RunTask(Task_T *taskPtr)
  * 1. 执行处于运行状态的任务
  * 2. 处理任务回调返回值
  * 3. 管理任务状态转换
+ * @return 就绪任务中的最小周期值
  */
 uint16_t Task_Loop(void)
 {
@@ -360,6 +365,7 @@ uint16_t Task_Loop(void)
 /**
  * @brief 设置队列错误回调函数
  * @param callback 用户定义的错误回调（队列超时且任务已在队列时触发）
+ * @return 无返回值
  */
 void Task_SetErrorCallback(TaskErrorCallback callback)
 {
@@ -373,6 +379,7 @@ void Task_SetErrorCallback(TaskErrorCallback callback)
  * @brief 立即执行指定任务
  * @param taskPtr 任务标签
  * @note 任务将在下次Task_Loop时执行
+ * @return 无返回值
  */
 void Task_RunImmediately(Task_T *taskPtr)
 {
@@ -391,6 +398,7 @@ void Task_RunImmediately(Task_T *taskPtr)
  * @brief 单次执行指定任务
  * @param taskPtr 任务标签
  * @note 任务执行后自动禁用
+ * @return 无返回值
  */
 void Task_RunOnce(Task_T *taskPtr)
 {
@@ -407,6 +415,7 @@ void Task_RunOnce(Task_T *taskPtr)
 
 /**
  * @brief 初始化函数
+ * @return 无返回值
  */
 void Task_Init(void)
 {
@@ -489,6 +498,7 @@ Task_T *Task_Add(TaskCallback callback)
 /**
  * @brief 删除指定任务
  * @param taskPtr 任务标签
+ * @return 无返回值
  */
 void Task_Delete(Task_T *taskPtr)
 {
@@ -517,6 +527,7 @@ void Task_Delete(Task_T *taskPtr)
  * @brief 启用指定任务
  * @param taskPtr 任务标签
  * @note 将任务置为等待状态，并置任务的等待周期为0
+ * @return 无返回值
  */
 void Task_Enable(Task_T *taskPtr)
 {
@@ -532,6 +543,7 @@ void Task_Enable(Task_T *taskPtr)
  * @brief 禁用指定任务
  * @param taskPtr 任务标签
  * @note 任务将不再参与调度
+ * @return 无返回值
  */
 void Task_Disable(Task_T *taskPtr)
 {
@@ -549,6 +561,7 @@ void Task_Disable(Task_T *taskPtr)
  * @param taskPtr 任务标签
  * @param state 新的用户状态值
  * @note 用户状态由任务回调函数维护使用
+ * @return 无返回值
  */
 void Task_SetUserState(Task_T *taskPtr, uint16_t state)
 {
@@ -575,6 +588,7 @@ uint16_t Task_GetUserState(Task_T *taskPtr)
  * @param taskPtr 任务标签
  * @param userParam 用户参数指针
  * @note 用户参数可以指向任何用户自定义数据结构
+ * @return 无返回值
  */
 void Task_SetUserParam(Task_T *taskPtr, void *userParam)
 {
@@ -601,6 +615,7 @@ void *Task_GetUserParam(Task_T *taskPtr)
  * @param taskPtr 任务标签
  * @param taskName 任务名称字符串
  * @note 任务名称用于调试和日志记录，建议使用静态字符串
+ * @return 无返回值
  */
 void Task_SetTaskName(Task_T *taskPtr, const char *taskName)
 {
@@ -703,6 +718,7 @@ uint8_t Task_IsIdle(void)
 /**
  * @brief 开始实时任务
  * @note 任务将在定时器短时执行
+ * @return 无返回值
  */
 void Task_ReadTimeTaskBegin(void) /* 开始实时任务 */
 {
@@ -716,6 +732,7 @@ void Task_ReadTimeTaskBegin(void) /* 开始实时任务 */
 /**
  * @brief 关闭实时任务
  * @note 任务将在定时器短时执行
+ * @return 无返回值
  */
 void Task_ReadTimeTaskEnd(void) /* 关闭实时任务 */
 {
@@ -801,6 +818,7 @@ char *Task_GetTaskStateString(Task_T *taskPtr)
  * @param callback 延时心跳的回调函数，返回非0任务函数直接退出
  * @param delayMs 延时时长（单位：ms）
  * @note 阻塞等待延时完成，期间调用Task_Loop保证实时性
+ * @return 0=正常延时完成，非0=被心跳回调打断
  */
 uint8_t Task_DelayInterrupt(uint32_t delayMs, TimerDelayCallback callback)
 {
@@ -838,6 +856,7 @@ uint8_t Task_DelayInterrupt(uint32_t delayMs, TimerDelayCallback callback)
  * @param callback 延时心跳的回调函数，返回非0任务函数直接退出
  * @param delayMs 延时时长（单位：ms）
  * @note 阻塞等待延时完成，期间调用Task_Loop保证实时性
+ * @return 无返回值
  */
 void Task_DelayUntil(uint32_t delayMs, TimerDelayCallback callback)
 {

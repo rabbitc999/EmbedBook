@@ -12,6 +12,7 @@
  * @param  pDst 目标地址
  * @param  pSrc 源地址
  * @param  len  长度
+ * @return 无返回值
  */
 static void Serial_MemoryCopy(uint8_t *pDst,
                               const uint8_t *pSrc,
@@ -26,8 +27,9 @@ static void Serial_MemoryCopy(uint8_t *pDst,
  * @brief  初始化 FIFO
  * @param  pFifo    FIFO 句柄
  * @param  pBuffer  缓冲区
- * @param  size     缓冲区大小
- */
+  * @param  size     缓冲区大小
+  * @return 无返回值
+  */
 void Serial_FifoInit(SerialFifo_T *pFifo,
                      uint8_t *pBuffer,
                      uint16_t size)
@@ -46,10 +48,12 @@ void Serial_FifoInit(SerialFifo_T *pFifo,
 /**
  * @brief  获取 FIFO 中待读数据长度
  * @param  pFifo FIFO 句柄
+ * @return 待读长度
  * @retval 待读长度
  */
 uint32_t Serial_GetFifoLength(SerialFifo_T *pFifo)
 {
+    // 加 Size 再取模避免无符号下溢，使环形长度计算在回绕后仍正确
     return (uint32_t)((pFifo->EndIndex + pFifo->Size - pFifo->StartIndex)
                       % pFifo->Size);
 }
@@ -59,6 +63,7 @@ uint32_t Serial_GetFifoLength(SerialFifo_T *pFifo)
  * @param  pFifo  FIFO 句柄
  * @param  pData  数据
  * @param  length 数据长度
+ * @return 实际写入长度，空间不足返回 0
  * @retval 实际写入长度，空间不足返回 0
  */
 uint8_t Serial_FifoWriteBuffer(SerialFifo_T *pFifo,
@@ -86,6 +91,7 @@ uint8_t Serial_FifoWriteBuffer(SerialFifo_T *pFifo,
         /* 再从头部写剩余部分 */
         Serial_MemoryCopy(pFifo->Buffer, pData + firstLength,
                           length - firstLength);
+        // 回绕后写指针等于已写到新头部的字节数
         pFifo->EndIndex = length - firstLength;
     }
     return length;
@@ -96,6 +102,7 @@ uint8_t Serial_FifoWriteBuffer(SerialFifo_T *pFifo,
  * @param  pFifo  FIFO 句柄
  * @param  pData  输出缓冲区
  * @param  length 期望读取长度
+ * @return 实际读出长度
  * @retval 实际读出长度
  */
 uint32_t Serial_FifoReadBuffer(SerialFifo_T *pFifo,

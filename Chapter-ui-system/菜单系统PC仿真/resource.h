@@ -2,6 +2,7 @@
 // Microsoft Visual C++ 生成的包含文件。
 // 供 智能车菜单仿真.rc 使用
 //
+// 图标资源 ID：供 Windows 资源脚本引用
 #define IDI_ICON1                       101
 
 // Next default values for new objects

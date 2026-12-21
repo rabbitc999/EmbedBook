@@ -5,6 +5,12 @@
 
 static int s_FailCount = 0;
 
+/**
+ * @brief  打印测试结果并累计失败数
+ * @param  ok 测试是否通过
+ * @param  pName 测试名称
+ * @return 无返回值
+ */
 static void Check(int ok, const char *pName)
 {
     if (ok) {
@@ -16,12 +22,18 @@ static void Check(int ok, const char *pName)
 }
 
 /* ---------- LED 设备 ---------- */
+/** LED 子类私有数据：开关状态与初始化次数 */
 typedef struct __LedPriv_T
 {
     uint8_t state;      /* 0=off, 1=on */
     uint8_t initCount;
 } LedPriv_T;
 
+/**
+ * @brief  LED 子类初始化：关闭 LED 并统计初始化次数
+ * @param  pSelf 指向基类对象的指针，私有数据由 pPriv 取得
+ * @return 无返回值
+ */
 static void Led_Init(Device_T *pSelf)
 {
     LedPriv_T *pPriv = (LedPriv_T *)pSelf->pPriv;
@@ -29,6 +41,13 @@ static void Led_Init(Device_T *pSelf)
     pPriv->initCount++;
 }
 
+/**
+ * @brief  LED 子类读操作：返回当前开关状态
+ * @param  pSelf 基类对象指针
+ * @param  pBuffer 状态接收缓冲区
+ * @param  length 缓冲区长度
+ * @return 无返回值
+ */
 static void Led_Read(Device_T *pSelf, uint8_t *pBuffer, uint16_t length)
 {
     LedPriv_T *pPriv = (LedPriv_T *)pSelf->pPriv;
@@ -37,6 +56,13 @@ static void Led_Read(Device_T *pSelf, uint8_t *pBuffer, uint16_t length)
     }
 }
 
+/**
+ * @brief  LED 子类写操作：用首字节非 0 表示点亮，0 表示熄灭
+ * @param  pSelf 基类对象指针
+ * @param  pBuffer 控制数据
+ * @param  length 数据长度
+ * @return 无返回值
+ */
 static void Led_Write(Device_T *pSelf, const uint8_t *pBuffer, uint16_t length)
 {
     LedPriv_T *pPriv = (LedPriv_T *)pSelf->pPriv;
@@ -45,6 +71,12 @@ static void Led_Write(Device_T *pSelf, const uint8_t *pBuffer, uint16_t length)
     }
 }
 
+/**
+ * @brief  LED“构造函数”：填写虚函数表并绑定私有数据
+ * @param  pDevice 基类对象指针
+ * @param  pPriv LED 私有数据指针
+ * @return 无返回值
+ */
 static void LedDevice_Create(Device_T *pDevice, LedPriv_T *pPriv)
 {
     pDevice->pfnInit = Led_Init;
@@ -54,12 +86,18 @@ static void LedDevice_Create(Device_T *pDevice, LedPriv_T *pPriv)
 }
 
 /* ---------- UART 设备 ---------- */
+/** UART 子类私有数据：最后写入字节与累计写入长度 */
 typedef struct __UartPriv_T
 {
     uint8_t lastByte;
     uint16_t writeCount;
 } UartPriv_T;
 
+/**
+ * @brief  UART 子类初始化：清零统计信息
+ * @param  pSelf 基类对象指针
+ * @return 无返回值
+ */
 static void Uart_Init(Device_T *pSelf)
 {
     UartPriv_T *pPriv = (UartPriv_T *)pSelf->pPriv;
@@ -67,6 +105,13 @@ static void Uart_Init(Device_T *pSelf)
     pPriv->writeCount = 0u;
 }
 
+/**
+ * @brief  UART 子类读操作：返回最后一次写入的字节
+ * @param  pSelf 基类对象指针
+ * @param  pBuffer 接收缓冲区
+ * @param  length 缓冲区长度
+ * @return 无返回值
+ */
 static void Uart_Read(Device_T *pSelf, uint8_t *pBuffer, uint16_t length)
 {
     UartPriv_T *pPriv = (UartPriv_T *)pSelf->pPriv;
@@ -75,6 +120,13 @@ static void Uart_Read(Device_T *pSelf, uint8_t *pBuffer, uint16_t length)
     }
 }
 
+/**
+ * @brief  UART 子类写操作：记录最后一字节并累计写入量
+ * @param  pSelf 基类对象指针
+ * @param  pBuffer 待写数据
+ * @param  length 数据长度
+ * @return 无返回值
+ */
 static void Uart_Write(Device_T *pSelf, const uint8_t *pBuffer, uint16_t length)
 {
     UartPriv_T *pPriv = (UartPriv_T *)pSelf->pPriv;
@@ -84,6 +136,12 @@ static void Uart_Write(Device_T *pSelf, const uint8_t *pBuffer, uint16_t length)
     }
 }
 
+/**
+ * @brief  UART“构造函数”：把基类函数指针指向 UART 实现
+ * @param  pDevice 基类对象指针
+ * @param  pPriv UART 私有数据指针
+ * @return 无返回值
+ */
 static void UartDevice_Create(Device_T *pDevice, UartPriv_T *pPriv)
 {
     pDevice->pfnInit = Uart_Init;
@@ -93,6 +151,13 @@ static void UartDevice_Create(Device_T *pDevice, UartPriv_T *pPriv)
 }
 
 /* 应用层：只依赖 Device_T，不关心具体设备 */
+/**
+ * @brief  应用层通过统一接口写数据，体现多态调用
+ * @param  pDevice 设备对象指针
+ * @param  pData 待写数据
+ * @param  length 数据长度
+ * @return 无返回值
+ */
 static void App_TransferData(Device_T *pDevice,
                              const uint8_t *pData,
                              uint16_t length)
@@ -100,6 +165,11 @@ static void App_TransferData(Device_T *pDevice,
     Device_Write(pDevice, pData, length);
 }
 
+/**
+ * @brief  验证 LED/UART 对象可通过同一 Device_T 接口操作
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_Device(void)
 {
     LedPriv_T ledPriv;
@@ -127,6 +197,11 @@ static void Test_Device(void)
     Check(value == 0u, "设备对象：LED 通过统一接口被关闭");
 }
 
+/**
+ * @brief  验证定时器对象累计计时与超时标志一次性语义
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_Timer(void)
 {
     Timer_T *pTimer = Timer_Create();
@@ -142,6 +217,11 @@ static void Test_Timer(void)
     Check(Timer_IsExpired(pTimer) == 0u, "定时器对象：标志查询后自动清除");
 }
 
+/**
+ * @brief  运行设备对象与定时器对象的测试
+ * @param  无
+ * @return 0 全部通过；1 存在失败用例
+ */
 int main(void)
 {
     Test_Device();

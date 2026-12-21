@@ -9,6 +9,7 @@
 
 #include <string.h>
 
+/** 参数文件魔数：读取时校验，防止把旧格式或 Flash 空白数据误当作有效参数 */
 #define PARAM_MAGIC_NUMBER           0x20260426
 
 #define PARAM_SAVE_CAR_CTRL_DATA     0x0001
@@ -25,6 +26,7 @@
 #define PARAM_SAVE_MOTOR_PID_DATA    0x0800
 #define PARAM_SAVE_SLIP_DET_DATA     0x1000
 #define PARAM_SAVE_MOTOR_MAPPER_DATA 0x2000
+/** 位掩码：每一位代表一类参数，便于按需保存/恢复 */
 #define PARAM_SAVE_ALL_DATA          0xFFFF /* 保存所有数据 */
 #define PARAM_SAVE_STRUCTURE_DATA    0x0000 /* 保存结构体数据 */
 
@@ -32,7 +34,10 @@
 extern "C" {
 #endif
 
-/* 存储结构体 */
+/**
+ * @brief 参数存储结构体：一次性写入 Flash 的完整配置快照
+ * @note  首字段为魔数；结构体布局变化会破坏兼容性，修改字段需同步迁移工具
+ */
 typedef struct __ParamData_T
 {
     /* 文件标识头 */
@@ -146,15 +151,56 @@ typedef struct __ParamData_T
     char lua_autoBootPath[128];
 } ParamData_T;
 
+/**
+ * @brief  初始化参数存储：从 Flash 读取并校验魔数，再同步到全局运行参数
+ * @param  无
+ * @return 无返回值
+ */
 void Param_Init(void);
+/**
+ * @brief  按类别把全局运行参数保存回 Flash
+ * @param  saveFlags 需要保存的类别位掩码
+ * @return 无返回值
+ */
 void Param_Save(uint16_t saveFlags);
+/**
+ * @brief  按类别把参数恢复为出厂默认值并立即保存
+ * @param  saveFlags 需要恢复的类别位掩码
+ * @return 无返回值
+ */
 void Param_LoadDefault(uint16_t saveFlags);
+/**
+ * @brief  从文件系统加载参数快照并同步到全局参数
+ * @param  filePath 参数文件路径
+ * @return 无返回值
+ */
 void Param_Load(char *filePath);
+/**
+ * @brief  将当前参数快照导出到文件系统
+ * @param  filePath 输出文件路径
+ * @return 无返回值
+ */
 void Param_Export(char *filePath);
+/**
+ * @brief  清空参数并恢复全部默认值
+ * @param  无
+ * @return 无返回值
+ */
 void Param_Clear(void);
+/**
+ * @brief  从外部参数结构体加载数据（校验魔数后同步）
+ * @param  data 指向外部参数结构体的指针
+ * @return 无返回值
+ */
 void Param_LoadFromData(ParamData_T *data);
+/**
+ * @brief  把当前参数快照导出到外部结构体
+ * @param  data 接收数据的结构体指针
+ * @return 无返回值
+ */
 void Param_ExportToData(ParamData_T *data);
 
+/** 全局参数快照：运行时配置的唯一数据源 */
 extern ParamData_T g_ParamData;
 #ifdef __cplusplus
 }

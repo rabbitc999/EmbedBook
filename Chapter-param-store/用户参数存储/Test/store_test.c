@@ -11,6 +11,12 @@
 
 static int s_FailCount = 0;
 
+/**
+ * @brief  输出单条测试结果并累计失败次数
+ * @param  ok 测试是否通过（非 0 为通过）
+ * @param  pName 测试用例名称
+ * @return 无返回值
+ */
 static void Check(int ok, const char *pName)
 {
     if (ok) {
@@ -21,7 +27,11 @@ static void Check(int ok, const char *pName)
     }
 }
 
-/* 测试默认参数 + 魔数恢复 */
+/**
+ * @brief  测试默认参数恢复与魔数校验逻辑
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_DefaultAndMagic(void)
 {
     Param_Clear();
@@ -37,7 +47,11 @@ static void Test_DefaultAndMagic(void)
           "默认恢复：MaxSpeedX = 0.3");
 }
 
-/* 测试分组保存 */
+/**
+ * @brief  测试按位掩码分组保存参数
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_GroupSave(void)
 {
     g_Car.remote.pidLocationX.Kp = 9.9f;
@@ -53,7 +67,11 @@ static void Test_GroupSave(void)
           "分组保存：Ki 被同步到参数结构体");
 }
 
-/* 测试文件导出/导入 */
+/**
+ * @brief  测试参数文件的导出与导入往返一致性
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_FileExportImport(void)
 {
     const char *pFilePath = "param.bin";
@@ -74,7 +92,11 @@ static void Test_FileExportImport(void)
           "文件导入：MaxSpeedX 同步到运行全局变量");
 }
 
-/* 测试外部数据结构接口 */
+/**
+ * @brief  测试外部参数接口的空指针、错误魔数与合法数据分支
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_ExternalData(void)
 {
     ParamData_T data;
@@ -106,6 +128,11 @@ static void Test_ExternalData(void)
           "外部数据：合法数据可加载并同步到全局变量");
 }
 
+/**
+ * @brief  依次运行全部存储模块测试用例
+ * @param  无
+ * @return 0 全部通过；1 存在失败用例
+ */
 int main(void)
 {
     Test_DefaultAndMagic();

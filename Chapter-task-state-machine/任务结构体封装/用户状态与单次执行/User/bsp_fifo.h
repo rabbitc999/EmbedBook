@@ -48,6 +48,7 @@ typedef struct _FIFO_T
  * @param fifo FIFO结构体指针
  * @param Buffer 数据缓冲区指针
  * @param Size 缓冲区大小
+ * @return 无返回值（void）
  */
 void FIFO_Init(FIFO_T *fifo, uint8_t *Buffer, uint32_t Size);
 
@@ -140,6 +141,7 @@ uint8_t FIFO_FindBuffer(FIFO_T *fifo, uint8_t *Element, uint8_t Count);
 /**
  * @brief 清空FIFO
  * @param fifo FIFO结构体指针
+ * @return 无返回值（void）
  */
 void FIFO_Clear(FIFO_T *fifo);
 

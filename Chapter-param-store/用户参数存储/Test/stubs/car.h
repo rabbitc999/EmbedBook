@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 
+/** 车轮索引：枚举末尾的 CAR_MAX_INDEX 用作数组长度占位 */
 typedef enum __CarIndex_T
 {
     CAR_INDEX_M1 = 0,
@@ -12,6 +13,7 @@ typedef enum __CarIndex_T
     CAR_MAX_INDEX /* 占位 */
 } CarIndex_T;
 
+/** 电机/编码器映射方式：正反向与空闲状态的组合 */
 typedef enum __CarMapper_T
 {
     CAR_MAPPER_NONE = 0,
@@ -26,6 +28,7 @@ typedef enum __CarMapper_T
     CAR_MAX_MAPPER_INDEX
 } CarMapper_T;
 
+/** 底盘类型：差速/麦克纳姆/全向/阿克曼等构型 */
 typedef enum __ChassisType_T
 {
     CHASSIS_TYPE_DIFFERENTIAL_2 = 0,
@@ -38,6 +41,7 @@ typedef enum __ChassisType_T
 } ChassisType_T;
 
 /* PID 参数（与真实工程一致） */
+/** PID 控制器参数：比例/积分/微分系数与输出、积分限幅 */
 typedef struct __PidParam_T
 {
     float Kp;
@@ -48,6 +52,7 @@ typedef struct __PidParam_T
 } PidParam_T;
 
 /* 测试桩仅包含 store.c 引用的成员 */
+/** 小车运行控制对象：仅保留参数存储测试需要读写的字段 */
 typedef struct __CarControl_T
 {
     struct {
@@ -72,6 +77,7 @@ typedef struct __CarControl_T
     } avoidance;
 } CarControl_T;
 
+/** 全局小车控制对象，由 store_port_mock.c 定义 */
 extern CarControl_T g_Car;
 
 #endif /* __CAR_H */

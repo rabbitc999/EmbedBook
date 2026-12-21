@@ -42,6 +42,11 @@ VarValue_T *Var_CreateInt(int32_t value)
     return pValue;
 }
 
+/**
+ * @brief  创建 uint8 类型变量值
+ * @param  value 初始 uint8 值
+ * @retval 新建的变量值指针；内存不足返回 NULL
+ */
 VarValue_T *Var_CreateUint8(uint8_t value)
 {
     VarValue_T *pValue = Var_New(VAR_TYPE_UINT8);
@@ -49,6 +54,11 @@ VarValue_T *Var_CreateUint8(uint8_t value)
     return pValue;
 }
 
+/**
+ * @brief  创建 int8 类型变量值
+ * @param  value 初始 int8 值
+ * @retval 新建的变量值指针；内存不足返回 NULL
+ */
 VarValue_T *Var_CreateInt8(int8_t value)
 {
     VarValue_T *pValue = Var_New(VAR_TYPE_INT8);
@@ -56,6 +66,11 @@ VarValue_T *Var_CreateInt8(int8_t value)
     return pValue;
 }
 
+/**
+ * @brief  创建 uint16 类型变量值
+ * @param  value 初始 uint16 值
+ * @retval 新建的变量值指针；内存不足返回 NULL
+ */
 VarValue_T *Var_CreateUint16(uint16_t value)
 {
     VarValue_T *pValue = Var_New(VAR_TYPE_UINT16);
@@ -63,6 +78,11 @@ VarValue_T *Var_CreateUint16(uint16_t value)
     return pValue;
 }
 
+/**
+ * @brief  创建 int16 类型变量值
+ * @param  value 初始 int16 值
+ * @retval 新建的变量值指针；内存不足返回 NULL
+ */
 VarValue_T *Var_CreateInt16(int16_t value)
 {
     VarValue_T *pValue = Var_New(VAR_TYPE_INT16);
@@ -70,6 +90,11 @@ VarValue_T *Var_CreateInt16(int16_t value)
     return pValue;
 }
 
+/**
+ * @brief  创建 uint32 类型变量值
+ * @param  value 初始 uint32 值
+ * @retval 新建的变量值指针；内存不足返回 NULL
+ */
 VarValue_T *Var_CreateUint32(uint32_t value)
 {
     VarValue_T *pValue = Var_New(VAR_TYPE_UINT32);
@@ -77,6 +102,11 @@ VarValue_T *Var_CreateUint32(uint32_t value)
     return pValue;
 }
 
+/**
+ * @brief  创建 uint64 类型变量值
+ * @param  value 初始 uint64 值
+ * @retval 新建的变量值指针；内存不足返回 NULL
+ */
 VarValue_T *Var_CreateUint64(uint64_t value)
 {
     VarValue_T *pValue = Var_New(VAR_TYPE_UINT64);
@@ -84,6 +114,11 @@ VarValue_T *Var_CreateUint64(uint64_t value)
     return pValue;
 }
 
+/**
+ * @brief  创建 int64 类型变量值
+ * @param  value 初始 int64 值
+ * @retval 新建的变量值指针；内存不足返回 NULL
+ */
 VarValue_T *Var_CreateInt64(int64_t value)
 {
     VarValue_T *pValue = Var_New(VAR_TYPE_INT64);
@@ -1393,6 +1428,12 @@ VarValue_T *Var_Not(VarValue_T *pValue)
     return Var_CreateInt(Var_IsTrue(pValue) ? 0 : 1);
 }
 
+/**
+ * @brief  逻辑与：判断两个变量值是否都为真
+ * @param  pLeft 左操作数
+ * @param  pRight 右操作数
+ * @retval 结果为 0/1 的整数变量；任一为空返回 NULL
+ */
 VarValue_T *Var_And(VarValue_T *pLeft, VarValue_T *pRight)
 {
     if ((pLeft == NULL) || (pRight == NULL)) {
@@ -1402,6 +1443,12 @@ VarValue_T *Var_And(VarValue_T *pLeft, VarValue_T *pRight)
                          (Var_IsTrue(pRight) != 0));
 }
 
+/**
+ * @brief  逻辑或：判断两个变量值是否至少一个为真
+ * @param  pLeft 左操作数
+ * @param  pRight 右操作数
+ * @retval 结果为 0/1 的整数变量；任一为空返回 NULL
+ */
 VarValue_T *Var_Or(VarValue_T *pLeft, VarValue_T *pRight)
 {
     if ((pLeft == NULL) || (pRight == NULL)) {

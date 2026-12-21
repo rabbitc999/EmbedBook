@@ -40,6 +40,11 @@ typedef struct __ExprScanner_T
 } ExprScanner_T;
 
 /* 向前读取一个 token */
+/**
+ * @brief  扫描器向前读取一个 token（数字/标识符/运算符/结束）
+ * @param  pScanner 扫描器指针
+ * @retval EXPR_ERR_OK 成功；EXPR_ERR_SYNTAX 非法字符
+ */
 static int8_t Expr_ScanNext(ExprScanner_T *pScanner)
 {
     const char *p = pScanner->pText;
@@ -117,6 +122,12 @@ static int8_t Expr_ScanNext(ExprScanner_T *pScanner)
 }
 
 /* 查找变量 */
+/**
+ * @brief  按名称查找已定义的变量槽
+ * @param  pCtx 表达式上下文
+ * @param  pName 变量名
+ * @retval 找到返回变量指针；否则返回 NULL
+ */
 static ExprVar_T *Expr_FindVariable(ExprContext_T *pCtx, const char *pName)
 {
     uint16_t index = 0;
@@ -136,6 +147,14 @@ static int8_t Expr_ParseExpr(ExprContext_T *pCtx,
                              int32_t *pValue);
 
 /* factor := number | ident | '(' expr ')' | ('-'|'+') factor */
+/**
+ * @brief  解析因子：数字、变量、括号表达式或一元正负号
+ * @note   通过 depth 限制递归深度，防止耗尽栈。
+ * @param  pCtx 上下文
+ * @param  pScanner 扫描器
+ * @param  pValue 输出值
+ * @retval 错误码
+ */
 static int8_t Expr_ParseFactor(ExprContext_T *pCtx,
                                ExprScanner_T *pScanner,
                                int32_t *pValue)
@@ -203,6 +222,13 @@ static int8_t Expr_ParseFactor(ExprContext_T *pCtx,
 }
 
 /* term := factor (('*'|'/') factor)* */
+/**
+ * @brief  解析乘法项：factor (('*'|'/') factor)*，处理除零
+ * @param  pCtx 上下文
+ * @param  pScanner 扫描器
+ * @param  pValue 输出值
+ * @retval 错误码
+ */
 static int8_t Expr_ParseTerm(ExprContext_T *pCtx,
                              ExprScanner_T *pScanner,
                              int32_t *pValue)
@@ -236,6 +262,13 @@ static int8_t Expr_ParseTerm(ExprContext_T *pCtx,
 }
 
 /* expr := term (('+'|'-') term)* */
+/**
+ * @brief  解析加减表达式：term (('+'|'-') term)*
+ * @param  pCtx 上下文
+ * @param  pScanner 扫描器
+ * @param  pValue 输出值
+ * @retval 错误码
+ */
 static int8_t Expr_ParseExpr(ExprContext_T *pCtx,
                              ExprScanner_T *pScanner,
                              int32_t *pValue)
@@ -266,6 +299,13 @@ static int8_t Expr_ParseExpr(ExprContext_T *pCtx,
 }
 
 /* 设置变量 */
+/**
+ * @brief  设置变量值，不存在则新建（超出容量返回错误）
+ * @param  pCtx 上下文
+ * @param  pName 变量名
+ * @param  value 变量值
+ * @retval 错误码
+ */
 int8_t Expr_SetVariable(ExprContext_T *pCtx,
                         const char *pName,
                         int32_t value)
@@ -298,6 +338,13 @@ int8_t Expr_SetVariable(ExprContext_T *pCtx,
 }
 
 /* 获取变量 */
+/**
+ * @brief  读取指定变量的当前值
+ * @param  pCtx 上下文
+ * @param  pName 变量名
+ * @param  pValue 输出值
+ * @retval 错误码
+ */
 int8_t Expr_GetVariable(const ExprContext_T *pCtx,
                         const char *pName,
                         int32_t *pValue)
@@ -316,6 +363,13 @@ int8_t Expr_GetVariable(const ExprContext_T *pCtx,
 }
 
 /* 解析并计算表达式 */
+/**
+ * @brief  解析并计算表达式文本，要求消耗完整个输入
+ * @param  pCtx 上下文
+ * @param  pText 表达式文本
+ * @param  pResult 输出结果
+ * @retval 错误码
+ */
 int8_t Expr_Evaluate(ExprContext_T *pCtx,
                      const char *pText,
                      int32_t *pResult)

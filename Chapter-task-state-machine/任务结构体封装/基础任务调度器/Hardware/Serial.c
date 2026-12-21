@@ -6,6 +6,9 @@ uint8_t Serial_RxData;		//定义串口接收的数据变量
 uint8_t Serial_RxFlag;		//定义串口接收的标志位变量
 
 /**
+  * @brief 初始化 USART1：9600-8-N-1，并使能接收中断
+  * @param 无
+  * @return 无返回值
   * 函    数：串口初始化
   * 参    数：无
   * 返 回 值：无
@@ -30,6 +33,7 @@ void Serial_Init(void)
 	
 	/*USART初始化*/
 	USART_InitTypeDef USART_InitStructure;					//定义结构体变量
+	// 9600-8-N-1：与上位机约定一致，1 位停止位、无校验
 	USART_InitStructure.USART_BaudRate = 9600;				//波特率
 	USART_InitStructure.USART_HardwareFlowControl = USART_HardwareFlowControl_None;	//硬件流控制，不需要
 	USART_InitStructure.USART_Mode = USART_Mode_Tx | USART_Mode_Rx;	//模式，发送模式和接收模式均选择
@@ -57,6 +61,9 @@ void Serial_Init(void)
 }
 
 /**
+  * @brief 通过 USART1 发送一个字节
+  * @param Byte 要发送的字节
+  * @return 无返回值
   * 函    数：串口发送一个字节
   * 参    数：Byte 要发送的一个字节
   * 返 回 值：无
@@ -69,6 +76,10 @@ void Serial_SendByte(uint8_t Byte)
 }
 
 /**
+  * @brief 通过 USART1 发送一个字节数组
+  * @param Array 数组首地址
+  * @param Length 数组长度
+  * @return 无返回值
   * 函    数：串口发送一个数组
   * 参    数：Array 要发送数组的首地址
   * 参    数：Length 要发送数组的长度
@@ -84,6 +95,9 @@ void Serial_SendArray(uint8_t *Array, uint16_t Length)
 }
 
 /**
+  * @brief 通过 USART1 发送字符串
+  * @param String 以 0 结尾的字符串
+  * @return 无返回值
   * 函    数：串口发送一个字符串
   * 参    数：String 要发送字符串的首地址
   * 返 回 值：无
@@ -98,6 +112,10 @@ void Serial_SendString(char *String)
 }
 
 /**
+  * @brief 整数幂运算（内部辅助函数）
+  * @param X 底数
+  * @param Y 指数
+  * @return X 的 Y 次方
   * 函    数：次方函数（内部使用）
   * 返 回 值：返回值等于X的Y次方
   */
@@ -112,6 +130,10 @@ uint32_t Serial_Pow(uint32_t X, uint32_t Y)
 }
 
 /**
+  * @brief 通过串口发送定长数字（高位在前）
+  * @param Number 待发送数字
+  * @param Length 数字位数
+  * @return 无返回值
   * 函    数：串口发送数字
   * 参    数：Number 要发送的数字，范围：0~4294967295
   * 参    数：Length 要发送数字的长度，范围：0~10
@@ -127,6 +149,10 @@ void Serial_SendNumber(uint32_t Number, uint8_t Length)
 }
 
 /**
+  * @brief printf 底层字符输出重定向
+  * @param ch 待输出字符
+  * @param f 标准输出流（未使用）
+  * @return 输出的字符
   * 函    数：使用printf需要重定向的底层函数
   * 参    数：保持原始格式即可，无需变动
   * 返 回 值：保持原始格式即可，无需变动
@@ -138,6 +164,10 @@ int fputc(int ch, FILE *f)
 }
 
 /**
+  * @brief 自定义格式化串口输出函数
+  * @param format 格式化字符串
+  * @param ... 可变参数列表
+  * @return 无返回值
   * 函    数：自己封装的prinf函数
   * 参    数：format 格式化字符串
   * 参    数：... 可变的参数列表
@@ -154,6 +184,9 @@ void Serial_Printf(char *format, ...)
 }
 
 /**
+  * @brief 读取接收标志位，读取后自动清零
+  * @param 无
+  * @return 1 表示收到新数据，0 表示暂无数据
   * 函    数：获取串口接收标志位
   * 参    数：无
   * 返 回 值：串口接收标志位，范围：0~1，接收到数据后，标志位置1，读取后标志位自动清零
@@ -169,6 +202,9 @@ uint8_t Serial_GetRxFlag(void)
 }
 
 /**
+  * @brief 读取最近一次接收到的字节
+  * @param 无
+  * @return 接收到的字节（0~255）
   * 函    数：获取串口接收的数据
   * 参    数：无
   * 返 回 值：接收的数据，范围：0~255
@@ -179,6 +215,10 @@ uint8_t Serial_GetRxData(void)
 }
 
 /**
+  * @brief USART1 接收中断服务函数：保存数据并置接收标志
+  * @param 无
+  * @return 无返回值
+  * @note 函数名必须与启动文件一致；读数据寄存器会自动清 RXNE 标志
   * 函    数：USART1中断函数
   * 参    数：无
   * 返 回 值：无
@@ -190,6 +230,7 @@ void USART1_IRQHandler(void)
 {
 	if (USART_GetITStatus(USART1, USART_IT_RXNE) == SET)		//判断是否是USART1的接收事件触发的中断
 	{
+		// 在中断中只做“存数据 + 置标志”，解析留给主循环，避免中断过长
 		Serial_RxData = USART_ReceiveData(USART1);				//读取数据寄存器，存放在接收的数据变量
 		Serial_RxFlag = 1;										//置接收标志位变量为1
 		USART_ClearITPendingBit(USART1, USART_IT_RXNE);			//清除USART1的RXNE标志位

@@ -12,30 +12,55 @@
 struct _LCD LCD;
 
 /* 写入DC引脚 */
+/**
+ * @brief 置位/清零 DC 引脚，选择命令或数据模式
+ * @param Data 0=命令，1=数据
+ * @return 无返回值
+ */
 void LCD_WR_DC(uint8_t Data)
 {
     GPIO_WriteBit(GPIOC, GPIO_Pin_5, (BitAction)Data); // 设置DC引脚状态
 }
 
 /* 写入CS引脚 */
+/**
+ * @brief 置位/清零片选引脚 CS
+ * @param Data 0=选中，1=释放
+ * @return 无返回值
+ */
 void LCD_WR_CS(uint8_t Data)
 {
     GPIO_WriteBit(GPIOB, GPIO_Pin_0, (BitAction)Data); // 设置CS引脚状态
 }
 
 /* 写入RES引脚 */
+/**
+ * @brief 控制复位引脚 RES
+ * @param Data 0=复位，1=释放复位
+ * @return 无返回值
+ */
 void LCD_WR_RES(uint8_t Data)
 {
     GPIO_WriteBit(GPIOC, GPIO_Pin_4, (BitAction)Data); // 设置RES引脚状态
 }
 
 /* 写入BLK引脚 */
+/**
+ * @brief 控制背光引脚 BLK
+ * @param Data 0=关闭，1=打开背光
+ * @return 无返回值
+ */
 void LCD_WR_BLK(uint8_t Data)
 {
     GPIO_WriteBit(GPIOB, GPIO_Pin_1, (BitAction)Data); // 设置BLK引脚状态
 }
 
 /* 写入指令或数据到SPI总线 */
+/**
+ * @brief 通过 SPI1 发送一个字节并等待发送缓冲为空
+ * @param Data 写入的数据
+ * @return 无返回值
+ */
 void LCD_WR_BUS(uint8_t Data)
 {
     while (SPI_I2S_GetFlagStatus(SPI1, SPI_I2S_FLAG_TXE) == RESET);                         // 等待发送缓冲区为空
@@ -44,6 +69,11 @@ void LCD_WR_BUS(uint8_t Data)
 }
 
 /* 写入16位数据到SPI总线 */
+/**
+ * @brief 分两次发送 16 位数据（先高字节后低字节）
+ * @param Data 写入的数据
+ * @return 无返回值
+ */
 void LCD_WR_BUS16(uint16_t Data)
 {
     LCD_WR_BUS(Data >> 8);
@@ -51,6 +81,11 @@ void LCD_WR_BUS16(uint16_t Data)
 }
 
 /* 写8位数据 */
+/**
+ * @brief 向 LCD 写入 8 位数据
+ * @param Data 写入的数据
+ * @return 无返回值
+ */
 void LCD_WR_DATA8(uint8_t Data)
 {
     LCD_WR_CS(0);     // 拉低CS引脚
@@ -60,6 +95,11 @@ void LCD_WR_DATA8(uint8_t Data)
 }
 
 /* 写16位数据 */
+/**
+ * @brief 向 LCD 写入 16 位数据（RGB565 颜色）
+ * @param Data 写入的数据
+ * @return 无返回值
+ */
 void LCD_WR_DATA(uint16_t Data)
 {
     LCD_WR_CS(0);       // 拉低CS引脚
@@ -69,6 +109,11 @@ void LCD_WR_DATA(uint16_t Data)
 }
 
 /* 写命令 */
+/**
+ * @brief 向 LCD 写入一条命令
+ * @param Data 写入的数据
+ * @return 无返回值
+ */
 void LCD_WR_REG(uint8_t Data)
 {
     LCD_WR_CS(0);     // 拉低CS引脚
@@ -78,6 +123,11 @@ void LCD_WR_REG(uint8_t Data)
 }
 
 /* 初始化LCD的GPIO引脚 */
+/**
+ * @brief 初始化 LCD 控制引脚（CS/RES/DC/BLK）为推挽输出
+ * @param 无
+ * @return 无返回值
+ */
 void LCD_GPIO_Init(void)
 {
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE); // 使能GPIO
@@ -93,6 +143,11 @@ void LCD_GPIO_Init(void)
 }
 
 /* 初始化SPI接口 */
+/**
+ * @brief 初始化 SPI1 为只发送主机模式，用于驱动 LCD
+ * @param 无
+ * @return 无返回值
+ */
 void LCD_SPI_Init(void)
 {
     /* 使能相关时钟 */
@@ -125,6 +180,15 @@ void LCD_SPI_Init(void)
 }
 
 /* 设置显示区域 */
+/**
+ * @brief 设置 LCD 的显示窗口地址（不同屏幕/方向有偏移补偿）
+ * @param StartX 起始 X 坐标
+ * @param StartY 起始 Y 坐标
+ * @param EndX 结束 X 坐标
+ * @param EndY 结束 Y 坐标
+ * @return 无返回值
+ * @note 偏移常数用于适配不同屏幕驱动 IC 的可视区域起点
+ */
 void LCD_Address_Set(uint16_t StartX, uint16_t StartY, uint16_t EndX, uint16_t EndY)
 {
 #if LCD_DEVICE == 1
@@ -262,6 +326,15 @@ void LCD_Address_Set(uint16_t StartX, uint16_t StartY, uint16_t EndX, uint16_t E
 }
 
 /* 判断指定点是否在指定多边形内部 */
+/**
+ * @brief 射线法判断点是否位于多边形内
+ * @param nvert 顶点数
+ * @param vertx 顶点 X 坐标数组
+ * @param verty 顶点 Y 坐标数组
+ * @param testx 待测点 X 坐标
+ * @param testy 待测点 Y 坐标坐标
+ * @return 1=在多边形内，0=在外部
+ */
 uint8_t LCD_IsPointInPoly(uint8_t nvert, uint16_t *vertx, uint16_t *verty, uint16_t testx, uint16_t testy)
 {
     uint16_t i, j, c = 0;
@@ -279,6 +352,12 @@ uint8_t LCD_IsPointInPoly(uint8_t nvert, uint16_t *vertx, uint16_t *verty, uint1
 }
 
 /* 获取最大值 */
+/**
+ * @brief 返回无符号数组中的最大值
+ * @param Array 数组
+ * @param n 元素个数
+ * @return 数组最大值
+ */
 int16_t LCD_GetMax(uint16_t Array[], int n)
 {
     uint16_t Max = Array[0];
@@ -296,6 +375,12 @@ int16_t LCD_GetMax(uint16_t Array[], int n)
 }
 
 /* 获取最小值 */
+/**
+ * @brief 返回无符号数组中的最小值
+ * @param Array 数组
+ * @param n 元素个数
+ * @return 数组最小值
+ */
 int16_t LCD_GetMin(uint16_t Array[], int n)
 {
     uint16_t Min = Array[0];
@@ -313,6 +398,14 @@ int16_t LCD_GetMin(uint16_t Array[], int n)
 }
 
 /* 判断指定点是否在指定角度内 */
+/**
+ * @brief 判断点相对原点的角度是否落在指定角度区间内
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param StartAngle 起始角度
+ * @param EndAngle 终止角度
+ * @return 1=在区间内，0=在区间外
+ */
 uint8_t LCD_IsInAngle(uint16_t X, uint16_t Y, int16_t StartAngle, int16_t EndAngle)
 {
     uint16_t PointAngle;
@@ -337,12 +430,23 @@ uint8_t LCD_IsInAngle(uint16_t X, uint16_t Y, int16_t StartAngle, int16_t EndAng
 }
 
 /* 绝对值函数 */
+/**
+ * @brief 计算 32 位整数的绝对值
+ * @param X X 坐标
+ * @return 输入值的绝对值
+ */
 int32_t LCD_ABS(int32_t X)
 {
     return X > 0 ? X : -X; // 不满足以上条件，则判断判定指定点不在指定角度
 }
 
 /* 指数函数 */
+/**
+ * @brief 整数幂运算（内部辅助函数）
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @return X 的 Y 次方
+ */
 uint32_t LCD_Pow(uint32_t X, uint32_t Y)
 {
     uint32_t Result = 1; // 结果默认为1
@@ -354,6 +458,11 @@ uint32_t LCD_Pow(uint32_t X, uint32_t Y)
 }
 
 /* LCD设置显示方向 */
+/**
+ * @brief 设置显示方向并同步更新屏幕的宽高参数
+ * @param Direction 显示方向
+ * @return 无返回值
+ */
 void LCD_SetDirection(LCD_Direction Direction)
 {
     LCD.Direction = Direction; // 更新方向参数
@@ -439,30 +548,60 @@ void LCD_SetDirection(LCD_Direction Direction)
 }
 
 /* LCD设置背景色 */
+/**
+ * @brief 设置背景颜色（RGB565）
+ * @param Color RGB565 颜色值
+ * @return 无返回值
+ */
 void LCD_SetBackColor(uint16_t Color)
 {
     LCD.BackColor = Color; // 更新背景颜色
 }
 
 /* LCD绘图颜色设置 */
+/**
+ * @brief 设置绘图前景色（RGB565）
+ * @param Color RGB565 颜色值
+ * @return 无返回值
+ */
 void LCD_SetPaintColor(uint16_t Color)
 {
     LCD.PaintColor = Color; // 更新绘图颜色
 }
 
 /* LCD字体大小设置 */
+/**
+ * @brief 设置当前显示字体大小
+ * @param Size 字体大小
+ * @return 无返回值
+ */
 void LCD_SetFontSize(LCD_FontSize Size)
 {
     LCD.FontSize = Size; // 更新绘图颜色
 }
 
 /* LCD透明填充模式 */
+/**
+ * @brief 设置单色图形为覆盖模式或透明模式
+ * @param Fill 填充模式
+ * @return 无返回值
+ */
 void LCD_SetMonoFill(LCD_MonoFill Fill)
 {
     LCD.MonoFill = Fill; // 更新绘图颜色
 }
 
 /* LCD填充颜色 */
+/**
+ * @brief 用指定颜色填充矩形区域（DMA 分批传输）
+ * @param StartX 起始 X 坐标
+ * @param StartY 起始 Y 坐标
+ * @param EndX 结束 X 坐标
+ * @param EndY 结束 Y 坐标
+ * @param Color RGB565 颜色值
+ * @return 无返回值
+ * @note DMA 单次计数上限为 65535，需分批发送
+ */
 void LCD_Fill(uint16_t StartX, uint16_t StartY, uint16_t EndX, uint16_t EndY, uint16_t Color)
 {
     if (StartX > LCD.Width || EndX > LCD.Width || StartY > LCD.Height || EndY > LCD.Height)
@@ -479,6 +618,7 @@ void LCD_Fill(uint16_t StartX, uint16_t StartY, uint16_t EndX, uint16_t EndY, ui
 
     while (Size > 0)
     {
+        // DMA 单次传输计数最大 65535，超过时拆分为多批
         uint16_t tmpColor = Color, tmpSize = Size > 65534 ? 65534 : Size;
 
         DMA_DeInit(DMA1_Channel3);                                                  // 将DMA的通道1寄存器重设为缺省值
@@ -520,12 +660,23 @@ void LCD_Fill(uint16_t StartX, uint16_t StartY, uint16_t EndX, uint16_t EndY, ui
 }
 
 /* LCD清空颜色为背景色 */
+/**
+ * @brief 用背景色清屏
+ * @param 无
+ * @return 无返回值
+ */
 void LCD_Clear(void)
 {
     LCD_Fill(0, 0, LCD.Width, LCD.Height, LCD.BackColor); // 使能SPI
 }
 
 /* LCD绘制单个点 */
+/**
+ * @brief 在指定坐标绘制一个像素点
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @return 无返回值
+ */
 void LCD_DrawPoint(uint16_t X, uint16_t Y)
 {
     if (X >= LCD.Width || Y >= LCD.Height)
@@ -535,6 +686,13 @@ void LCD_DrawPoint(uint16_t X, uint16_t Y)
 }
 
 /* LCD显示ASCII字符 */
+/**
+ * @brief 按当前字体大小显示一个 ASCII 字符
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param ShowChar 字符
+ * @return 无返回值
+ */
 void LCD_ShowChar(uint16_t X, uint16_t Y, uint8_t ShowChar)
 {
     if (LCD.FontSize == LCD_FontSize16)
@@ -546,6 +704,13 @@ void LCD_ShowChar(uint16_t X, uint16_t Y, uint8_t ShowChar)
 }
 
 /* LCD显示字符串 */
+/**
+ * @brief 显示字符串，支持 ASCII 与 GB2312 汉字字模
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param String 字符串
+ * @return 无返回值
+ */
 void LCD_ShowString(uint16_t X, uint16_t Y, const char *String)
 {
     uint16_t i = 0;
@@ -614,6 +779,14 @@ void LCD_ShowString(uint16_t X, uint16_t Y, const char *String)
 }
 
 /* LCD显示无符号数 */
+/**
+ * @brief 显示定长无符号十进制数
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param Number 数值
+ * @param Length 位数
+ * @return 无返回值
+ */
 void LCD_ShowNumber(uint16_t X, uint16_t Y, uint32_t Number, uint8_t Length)
 {
     uint8_t i, FontSize = LCD.FontSize >> 1;
@@ -627,6 +800,14 @@ void LCD_ShowNumber(uint16_t X, uint16_t Y, uint32_t Number, uint8_t Length)
 }
 
 /* LCD显示有符号数 */
+/**
+ * @brief 显示带符号十进制数（含 +/- 号）
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param Number 数值
+ * @param Length 位数
+ * @return 无返回值
+ */
 void LCD_ShowSignedNumber(uint16_t X, uint16_t Y, int32_t Number, uint8_t Length)
 {
     uint8_t i, FontSize = LCD.FontSize >> 1;
@@ -653,6 +834,14 @@ void LCD_ShowSignedNumber(uint16_t X, uint16_t Y, int32_t Number, uint8_t Length
 }
 
 /* LCD显示十六进制数字 */
+/**
+ * @brief 显示定长十六进制数
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param Number 数值
+ * @param Length 位数
+ * @return 无返回值
+ */
 void LCD_ShowHexNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length)
 {
     uint8_t i, SingleNumber, FontSize = LCD.FontSize >> 1;
@@ -677,6 +866,14 @@ void LCD_ShowHexNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length)
 }
 
 /* LCD显示二进制数字 */
+/**
+ * @brief 显示定长二进制数
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param Number 数值
+ * @param Length 位数
+ * @return 无返回值
+ */
 void LCD_ShowBinNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length)
 {
     uint8_t i, FontSize = LCD.FontSize >> 1;
@@ -691,6 +888,15 @@ void LCD_ShowBinNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length)
 }
 
 /* LCD显示浮点数 */
+/**
+ * @brief 显示浮点数，分离整数与小数部分并处理四舍五入进位
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param Number 数值
+ * @param IntLength 整数位数
+ * @param FraLength 小数位数
+ * @return 无返回值
+ */
 void LCD_ShowFloatNumber(int16_t X, int16_t Y, float Number, uint8_t IntLength, uint8_t FraLength)
 {
     uint32_t PowNum, IntNum, FraNum, FontSize = LCD.FontSize >> 1;
@@ -723,6 +929,13 @@ void LCD_ShowFloatNumber(int16_t X, int16_t Y, float Number, uint8_t IntLength, 
 }
 
 /* LCD打印格式化字符串 */
+/**
+ * @brief 格式化输出到 LCD 屏幕
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param String 字符串
+ * @return 无返回值
+ */
 void LCD_Printf(uint16_t X, uint16_t Y, const char *String, ...)
 {
     char Buffer[100];              // 定义字符数组
@@ -734,6 +947,15 @@ void LCD_Printf(uint16_t X, uint16_t Y, const char *String, ...)
 }
 
 /* LCD显示单色图片 */
+/**
+ * @brief 显示单色位图，按覆盖或透明模式绘制
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param Width 宽度
+ * @param Height 高度
+ * @param Image 图像数据指针
+ * @return 无返回值
+ */
 void LCD_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image)
 {
     uint8_t mask = 0x01, i;
@@ -781,6 +1003,15 @@ void LCD_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, 
 }
 
 /* LCD显示图片 */
+/**
+ * @brief 显示 RGB565 彩色图像（DMA 分批传输）
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param Width 宽度
+ * @param Height 高度
+ * @param Image 图像数据指针
+ * @return 无返回值
+ */
 void LCD_ShowImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image)
 {
     if (X + Width > LCD.Width || Y + Height > LCD.Height)
@@ -798,6 +1029,7 @@ void LCD_ShowImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, cons
 
     while (Size > 0)
     {
+        // 同上：限制单次 DMA 传输量，避免计数器溢出
         uint16_t tmpSize = Size > 65534 ? 65534 : Size;
 
         DMA_DeInit(DMA1_Channel3);                                              // 将DMA的通道1寄存器重设为缺省值
@@ -841,6 +1073,15 @@ void LCD_ShowImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, cons
 }
 
 /* LCD画直线 */
+/**
+ * @brief 绘制直线，水平/垂直特判，斜线使用 Bresenham 算法
+ * @param X0 起点 X 坐标
+ * @param Y0 起点 Y 坐标
+ * @param X1 终点 X 坐标
+ * @param Y1 终点 Y 坐标
+ * @return 无返回值
+ * @note Bresenham 算法避免浮点运算，适合无 FPU 的 MCU
+ */
 void LCD_DrawLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1)
 {
     int16_t x, y, dx, dy, d, incrE, incrNE, temp;
@@ -973,6 +1214,14 @@ void LCD_DrawLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1)
 }
 
 /* LCD画矩形 */
+/**
+ * @brief 绘制矩形，按填充模式决定实心或空心
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param Width 宽度
+ * @param Height 高度
+ * @return 无返回值
+ */
 void LCD_DrawRectangle(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height)
 {
     /* 判断是否为填充模式 */
@@ -990,6 +1239,16 @@ void LCD_DrawRectangle(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height)
 }
 
 /* LCD画三角形 */
+/**
+ * @brief 绘制三角形，按填充模式决定实心或空心
+ * @param X0 起点 X 坐标
+ * @param Y0 起点 Y 坐标
+ * @param X1 终点 X 坐标
+ * @param Y1 终点 Y 坐标
+ * @param X2 第三点 X 坐标
+ * @param Y2 第三点 Y 坐标
+ * @return 无返回值
+ */
 void LCD_DrawTriangle(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t X2, uint16_t Y2)
 {
     uint16_t minx, miny, maxx, maxy;
@@ -1024,6 +1283,13 @@ void LCD_DrawTriangle(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16
 }
 
 /* LCD画多边形 */
+/**
+ * @brief 绘制多边形，按填充模式决定轮廓或实心
+ * @param vx X 坐标数组
+ * @param vy Y 坐标数组
+ * @param n 元素个数
+ * @return 无返回值
+ */
 void LCD_DrawPoly(uint16_t vx[], uint16_t vy[], int n)
 {
     uint16_t minx, miny, maxx, maxy;
@@ -1062,6 +1328,13 @@ void LCD_DrawPoly(uint16_t vx[], uint16_t vy[], int n)
 }
 
 /* LCD画圆 */
+/**
+ * @brief 绘制圆，使用 Bresenham 算法并同步绘制八分对称点
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param Radius 半径
+ * @return 无返回值
+ */
 void LCD_DrawCircle(uint16_t X, uint16_t Y, uint8_t Radius)
 {
     int16_t x, y, d, j;
@@ -1133,6 +1406,14 @@ void LCD_DrawCircle(uint16_t X, uint16_t Y, uint8_t Radius)
 }
 
 /* LCD画椭圆 */
+/**
+ * @brief 绘制椭圆，使用 Bresenham 算法分两段逼近
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param A 长半轴
+ * @param B 短半轴
+ * @return 无返回值
+ */
 void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint8_t A, uint8_t B)
 {
     uint16_t x, y, j;
@@ -1231,6 +1512,15 @@ void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint8_t A, uint8_t B)
 }
 
 /* LCD画圆弧 */
+/**
+ * @brief 绘制圆弧：复用画圆算法并逐点做角度过滤
+ * @param X X 坐标
+ * @param Y Y 坐标
+ * @param Radius 半径
+ * @param StartAngle 起始角度
+ * @param EndAngle 终止角度
+ * @return 无返回值
+ */
 void LCD_DrawArc(uint16_t X, uint16_t Y, uint8_t Radius, int16_t StartAngle, int16_t EndAngle)
 {
     int16_t x, y, d, j;
@@ -1348,6 +1638,11 @@ void LCD_DrawArc(uint16_t X, uint16_t Y, uint8_t Radius, int16_t StartAngle, int
 }
 
 /* LCD初始化 */
+/**
+ * @brief 初始化 LCD：复位、写入配置寄存器、设置默认显示参数
+ * @param 无
+ * @return 无返回值
+ */
 void LCD_Init(void)
 {
     LCD_GPIO_Init(); // 初始化GPIO
@@ -1359,6 +1654,7 @@ void LCD_Init(void)
     Delay_ms(100);    // 延时
     LCD_WR_BLK(1);    // 打开背光
     Delay_ms(120);    // 延时
+    // 退出睡眠后必须等待屏幕稳定，否则后续初始化命令可能丢失
     LCD_WR_REG(0x11); // 睡眠模式关闭
     Delay_ms(1200);   // 延时
 

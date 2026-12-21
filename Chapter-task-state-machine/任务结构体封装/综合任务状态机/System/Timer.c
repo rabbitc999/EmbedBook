@@ -1,6 +1,8 @@
 #include "stm32f10x.h"                  // Device header
 
 /**
+ * @brief 初始化 TIM6，配置为 1ms 周期更新中断作为系统节拍
+ * @return 无返回值（void）
   * 函    数：定时中断初始化
   * 参    数：无
   * 返 回 值：无
@@ -50,6 +52,10 @@ void Timer_Init(void)  // 1ms
 }
 
 /* 定时器中断函数，可以复制到使用它的地方
+/**
+ * @brief TIM6 更新中断服务程序：驱动系统节拍并清除中断标志
+ * @return 无返回值（void）
+ */
 void TIM6_IRQHandler(void)
 {
 	if (TIM_GetITStatus(TIM6, TIM_IT_Update) == SET)

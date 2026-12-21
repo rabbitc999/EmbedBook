@@ -25,15 +25,18 @@ static TaskList_T s_TaskList;
  * @brief 任务入队（FIFO）
  * @param taskPtr 待入队的任务控制块指针
  * @note 若任务已在队列或队列满，则忽略
+ * @return 无返回值
  */
 void Task_QueueEnqueue(Task_T *taskPtr)
 {
     if (taskPtr == NULL || !taskPtr->isUsed) return;
     if (taskPtr->isInMsgQuene) return; /* 已在队列则跳过 */
 
+    // 队列由中断与主循环共享，关中断避免读写头尾指针时发生竞态
     TASK_DISABLE_TIMER_IRQ(); /* 临界区保护 */
 
     /* 检查队列是否已满（循环队列：尾+1 == 头） */
+    // 多分配一个槽位作为空/满判别哨兵，故数组长度是任务数+1
     uint8_t nextRear = (s_TaskList.runQueneRear + 1) % (TASK_MAX_COUNT + 1);
     if (nextRear == s_TaskList.runQueneFirst) {
         TASK_ENABLE_TIMER_IRQ();
@@ -133,6 +136,7 @@ static uint8_t Task_IsNotNormalFlag(Task_T *taskPtr)
  * 3. 自动修复异常状态的任务
  * 4. 执行硬实时任务（如果启用）
  * 5. 更新系统时间
+ * @return 无返回值
  */
 void Task_Tick(void)
 {
@@ -209,6 +213,7 @@ void Task_Tick(void)
 
     /* 更新系统时钟 */
 #if TASK_USE_USER_TIMER && TASK_USE_TASK_TIMER
+    // 高精度模式下内部统一用微秒计时，节拍周期需乘以 1000 换算
     s_TaskList.systemTick += TASK_TICK_PERIOD * 1000; /* us */
 #else
     s_TaskList.systemTick += TASK_TICK_PERIOD;        /* ms */
@@ -223,6 +228,7 @@ void Task_Tick(void)
  * @brief 执行单个任务（由 Task_Loop 调用）
  * @param taskPtr 任务控制块指针
  * @note 该函数会调用任务回调，处理返回值，并更新任务状态和计时统计
+ * @return 无返回值
  */
 void Task_RunTask(Task_T *taskPtr)
 {
@@ -262,6 +268,7 @@ void Task_RunTask(Task_T *taskPtr)
     /* 计算运行时间（若启用） */
 #if TASK_USE_TASK_TIMER
 #if TASK_USE_USER_TIMER
+    // 耗时较长时 DWT 差值可能溢出/失真，改用系统节拍差值更可靠
     if (s_TaskList.systemTick - startRunSystemTick > TASK_MS_THRESHOLD * 1000) {
         /* 若耗时超过阈值，使用 systemTick 差值（us） */
         taskPtr->lastRunTick = s_TaskList.systemTick - startRunSystemTick;
@@ -375,6 +382,7 @@ uint16_t Task_Loop(void)
 
     /* 更新空闲标志 */
     s_TaskList.isIdleFlag = (isRunning == 0) ? 1 : 0;
+    // 没有就绪任务时返回最小周期 1，供上层据此降低调度频率但保持响应
     return minPeriod > 0 ? minPeriod : 1;
 }
 
@@ -386,6 +394,7 @@ uint16_t Task_Loop(void)
 /**
  * @brief 设置队列超时错误回调
  * @param callback 错误回调函数
+ * @return 无返回值
  */
 void Task_SetErrorCallback(TaskErrorCallback callback)
 {
@@ -398,6 +407,7 @@ void Task_SetErrorCallback(TaskErrorCallback callback)
 /**
  * @brief 立即执行指定任务（强制变为就绪并入队）
  * @param taskPtr 任务指针
+ * @return 无返回值
  */
 void Task_RunImmediately(Task_T *taskPtr)
 {
@@ -414,6 +424,7 @@ void Task_RunImmediately(Task_T *taskPtr)
 /**
  * @brief 单次执行任务（执行后自动禁用）
  * @param taskPtr 任务指针
+ * @return 无返回值
  */
 void Task_RunOnce(Task_T *taskPtr)
 {
@@ -430,6 +441,7 @@ void Task_RunOnce(Task_T *taskPtr)
 /**
  * @brief 初始化调度器
  * @note 清零所有任务池和状态
+ * @return 无返回值
  */
 void Task_Init(void)
 {
@@ -512,6 +524,7 @@ Task_T *Task_Add(TaskCallback callback)
 /**
  * @brief 删除任务
  * @param taskPtr 任务指针
+ * @return 无返回值
  */
 void Task_Delete(Task_T *taskPtr)
 {
@@ -535,6 +548,7 @@ void Task_Delete(Task_T *taskPtr)
 /**
  * @brief 启用任务（将其置为就绪）
  * @param taskPtr 任务指针
+ * @return 无返回值
  */
 void Task_Enable(Task_T *taskPtr)
 {
@@ -548,6 +562,7 @@ void Task_Enable(Task_T *taskPtr)
 /**
  * @brief 禁用任务
  * @param taskPtr 任务指针
+ * @return 无返回值
  */
 void Task_Disable(Task_T *taskPtr)
 {
@@ -560,10 +575,22 @@ void Task_Disable(Task_T *taskPtr)
 
 /* ---------- 用户状态、参数、名称操作（根据配置选择性实现） ---------- */
 #if TASK_USE_USER_STATE
+/**
+ * @brief 设置任务用户状态
+ * @param taskPtr 任务控制块指针
+ * @param state 新的状态值
+ * @return 无返回值
+ */
 void Task_SetUserState(Task_T *taskPtr, uint16_t state) {
     if (taskPtr == NULL || !taskPtr->isUsed) return;
     taskPtr->userState = state;
 }
+
+/**
+ * @brief 获取任务用户状态
+ * @param taskPtr 任务控制块指针
+ * @return 当前用户状态，任务无效时返回 0
+ */
 uint16_t Task_GetUserState(Task_T *taskPtr) {
     if (taskPtr == NULL || !taskPtr->isUsed) return 0;
     return taskPtr->userState;
@@ -571,10 +598,22 @@ uint16_t Task_GetUserState(Task_T *taskPtr) {
 #endif
 
 #if TASK_USE_USER_PARAM
+/**
+ * @brief 设置任务用户参数指针
+ * @param taskPtr 任务控制块指针
+ * @param userParam 用户自定义数据指针
+ * @return 无返回值
+ */
 void Task_SetUserParam(Task_T *taskPtr, void *userParam) {
     if (taskPtr == NULL || !taskPtr->isUsed) return;
     taskPtr->userParam = userParam;
 }
+
+/**
+ * @brief 获取任务用户参数指针
+ * @param taskPtr 任务控制块指针
+ * @return 用户自定义数据指针，任务无效时返回 NULL
+ */
 void *Task_GetUserParam(Task_T *taskPtr) {
     if (taskPtr == NULL || !taskPtr->isUsed) return NULL;
     return taskPtr->userParam;
@@ -582,10 +621,22 @@ void *Task_GetUserParam(Task_T *taskPtr) {
 #endif
 
 #if TASK_USE_TASK_NAME
+/**
+ * @brief 设置任务名称（仅用于调试显示）
+ * @param taskPtr 任务控制块指针
+ * @param taskName 任务名称字符串
+ * @return 无返回值
+ */
 void Task_SetTaskName(Task_T *taskPtr, const char *taskName) {
     if (taskPtr == NULL || !taskPtr->isUsed) return;
     taskPtr->taskName = taskName;
 }
+
+/**
+ * @brief 获取任务名称
+ * @param taskPtr 任务控制块指针
+ * @return 任务名称字符串指针，任务无效时返回 NULL
+ */
 const char *Task_GetTaskName(Task_T *taskPtr) {
     if (taskPtr == NULL || !taskPtr->isUsed) return NULL;
     return taskPtr->taskName;
@@ -593,17 +644,32 @@ const char *Task_GetTaskName(Task_T *taskPtr) {
 #endif
 
 /* ---------- 返回值构造函数 ---------- */
+/**
+ * @brief 构造同时包含用户状态和下次周期的任务返回值
+ * @param state 下次回调时传入的用户状态
+ * @param nextPeriod 下次执行周期（ms）
+ * @return 组装好的任务返回值
+ */
 TaskRet_T Task_Return(uint32_t state, uint16_t nextPeriod) {
     TaskRet_T ret = { .nextPeriod = nextPeriod, .state = state };
     return ret;
 }
 
+/**
+ * @brief 构造仅包含下次周期的任务返回值（状态清零）
+ * @param nextPeriod 下次执行周期（ms）
+ * @return 组装好的任务返回值
+ */
 TaskRet_T Task_Delay(uint16_t nextPeriod) {
     TaskRet_T ret = { .nextPeriod = nextPeriod };
     return ret;
 }
 
 #if TASK_USE_STATE_DISABLE
+/**
+ * @brief 构造退出返回值，使任务在下一轮被禁用
+ * @return nextPeriod 为 TASK_RETURN_EXIT 的任务返回值
+ */
 TaskRet_T Task_Exit(void) {
     TaskRet_T ret = { .nextPeriod = TASK_RETURN_EXIT };
     return ret;
@@ -611,6 +677,12 @@ TaskRet_T Task_Exit(void) {
 #endif
 
 /* ---------- 获取任务列表 ---------- */
+/**
+ * @brief 拷贝当前有效任务的控制块到用户缓冲区
+ * @param taskListPtr 用户提供的接收缓冲区
+ * @param count 缓冲区最多可容纳的任务数
+ * @return 实际拷贝的任务数量
+ */
 uint16_t Task_GetList(Task_T *taskListPtr, uint16_t count)
 {
     uint16_t validTaskCount = 0;
@@ -632,6 +704,10 @@ uint16_t Task_GetList(Task_T *taskListPtr, uint16_t count)
 
 /* ---------- 空闲标志 ---------- */
 #if TASK_USE_IDLE_FLAG
+/**
+ * @brief 查询调度器是否空闲（本轮无任务执行）
+ * @return 1=空闲，0=忙碌
+ */
 uint8_t Task_IsIdle(void) {
     return s_TaskList.isIdleFlag;
 }
@@ -639,6 +715,10 @@ uint8_t Task_IsIdle(void) {
 
 /* ---------- 实时任务计时（测量代码段） ---------- */
 #if TASK_USE_REAL_TASK_TIMER
+/**
+ * @brief 记录实时任务代码段的开始时间戳
+ * @return 无返回值
+ */
 void Task_ReadTimeTaskBegin(void) {
 #if TASK_USE_USER_TIMER
     s_TaskList.realTimeTaskStartTick = TASK_TIMER_GET_TICK();
@@ -647,6 +727,10 @@ void Task_ReadTimeTaskBegin(void) {
 #endif
 }
 
+/**
+ * @brief 记录结束时间并累计该代码段耗时
+ * @return 无返回值
+ */
 void Task_ReadTimeTaskEnd(void) {
 #if TASK_USE_USER_TIMER
     s_TaskList.realTimeTaskLastTick = TASK_TIMER_CALC_DIFF_US(s_TaskList.realTimeTaskStartTick, TASK_TIMER_GET_TICK());
@@ -657,22 +741,39 @@ void Task_ReadTimeTaskEnd(void) {
 #endif
 }
 
+/**
+ * @brief 获取实时任务计时累计值
+ * @return 累计耗时（单位：us 或 ms，取决于配置）
+ */
 TaskTick_T Task_GetReadTimeTaskRunTick(void) {
     return s_TaskList.realTimeTotalTick;
 }
 #endif
 
 /* ---------- 获取系统时间 ---------- */
+/**
+ * @brief 获取调度器启动以来的系统时间
+ * @return 系统时间（单位：us 或 ms，取决于配置）
+ */
 TaskTick_T Task_GetSystemTick(void) {
     return s_TaskList.systemTick;
 }
 
 /* ---------- 任务计时统计 ---------- */
 #if TASK_USE_TASK_TIMER
+/**
+ * @brief 获取所有任务的累计运行时间
+ * @return 累计运行时间（单位：us）
+ */
 TaskTick_T Task_GetTaskRunTick(void) {
     return s_TaskList.taskRunTick;
 }
 
+/**
+ * @brief 计算指定任务的 CPU 占用率
+ * @param taskPtr 任务控制块指针
+ * @return 占用率百分比；系统未运行时返回 0
+ */
 float Task_GetIndividualUsage(Task_T *taskPtr) {
     if (s_TaskList.taskRunTick == 0) return 0.0f;
     return (float)taskPtr->totalRunTick / s_TaskList.taskRunTick * 100.0f;
@@ -680,6 +781,11 @@ float Task_GetIndividualUsage(Task_T *taskPtr) {
 #endif
 
 /* ---------- 获取状态字符串 ---------- */
+/**
+ * @brief 把任务状态枚举转换为中文说明字符串
+ * @param taskPtr 任务控制块指针
+ * @return 状态描述字符串常量
+ */
 char *Task_GetTaskStateString(Task_T *taskPtr) {
     switch (taskPtr->systemState) {
         case TASK_SYSTEM_STATE_WAIT:   return "等待";
@@ -717,6 +823,7 @@ uint8_t Task_DelayInterrupt(uint32_t delayMs, TimerDelayCallback callback)
             callbackRet = callback();
             if (callbackRet != 0) break;
         }
+        // 延时期间不阻塞整个系统：主动调度其他任务，实现协程式等待
         Task_Loop(); /* 允许其他任务执行 */
 #if !TASK_DEBUG_MODE && TASK_USE_IDLE_FLAG
         if (Task_IsIdle()) { TASK_CPU_SLEEP(); }
@@ -729,6 +836,7 @@ uint8_t Task_DelayInterrupt(uint32_t delayMs, TimerDelayCallback callback)
  * @brief 协程式延时（无打断）
  * @param delayMs 延时时间（ms）
  * @param callback 心跳回调
+ * @return 无返回值
  */
 void Task_DelayUntil(uint32_t delayMs, TimerDelayCallback callback)
 {
@@ -750,6 +858,10 @@ void Task_DelayUntil(uint32_t delayMs, TimerDelayCallback callback)
 #endif /* TASK_USE_ADVANCE_FUNCTION */
 
 /* ---------- 调度器主循环（无限） ---------- */
+/**
+ * @brief 启动调度器并无限循环执行任务调度
+ * @return 无返回值（永不返回）
+ */
 void Task_Schedule(void)
 {
     while (1) {
@@ -801,6 +913,12 @@ static uint32_t Task_AppendInfo(char *info, uint32_t len, uint32_t currentLen, c
 }
 
 /* ---------- 获取系统信息 ---------- */
+/**
+ * @brief 将任务列表、占用率与运行时间格式化输出到缓冲区
+ * @param info 输出缓冲区
+ * @param len 缓冲区大小（字节）
+ * @return 无返回值
+ */
 void Task_GetInfo(char *info, uint32_t len)
 {
     if (info == NULL || len == 0) return;
@@ -878,6 +996,7 @@ void Task_GetInfo(char *info, uint32_t len)
 
     /* 逐个任务输出 */
     for (uint16_t i = 0; i < taskCount; i++) {
+        // 缓冲区写满即停止输出，避免后续追加造成越界
         if (currentLen >= len) break;
         Task_T *task = &taskList[i];
 #if TASK_USE_TASK_NAME
@@ -891,6 +1010,7 @@ void Task_GetInfo(char *info, uint32_t len)
 #if TASK_USE_STATE_DISABLE
         if (task->systemState == TASK_SYSTEM_STATE_DISABLE || task->realPeriod == TASK_RETURN_EXIT) {
 #if TASK_USE_USER_TIMER
+            // 1200us 是显示单位切换阈值：超过则用 ms 表示，否则显示 us
             if (task->lastRunTick > 1200) {
                 currentLen = Task_AppendInfo(info, len, currentLen,
                                        "%4d | %-14s | %-6s | ---  | %7.2f%% | %6.3f ms\r\n",
@@ -910,6 +1030,7 @@ void Task_GetInfo(char *info, uint32_t len)
         } else {
 #endif
 #if TASK_USE_USER_TIMER
+            // 1200us 是显示单位切换阈值：超过则用 ms 表示，否则显示 us
             if (task->lastRunTick > 1200) {
                 currentLen = Task_AppendInfo(info, len, currentLen,
                                        "%4d | %-14s | %-6s | %-4d | %7.2f%% | %6.3f ms\r\n",
@@ -992,6 +1113,7 @@ HardRealTimeTask_T* Task_AddHardRealTime(TaskCallback callback)
 /**
  * @brief 删除硬实时任务
  * @param task 任务指针
+ * @return 无返回值
  */
 void Task_DeleteHardRealTime(HardRealTimeTask_T *task)
 {
@@ -1005,6 +1127,7 @@ void Task_DeleteHardRealTime(HardRealTimeTask_T *task)
  * @brief 设置硬实时任务周期
  * @param task 任务指针
  * @param period 周期（ms）
+ * @return 无返回值
  */
 void Task_SetHardRealTimePeriod(HardRealTimeTask_T *task, uint16_t period)
 {
@@ -1016,10 +1139,22 @@ void Task_SetHardRealTimePeriod(HardRealTimeTask_T *task, uint16_t period)
 }
 
 #if TASK_USE_USER_STATE
+/**
+ * @brief 设置硬实时任务的用户状态
+ * @param task 硬实时任务控制块指针
+ * @param state 新的状态值
+ * @return 无返回值
+ */
 void Task_SetHardRealTimeUserState(HardRealTimeTask_T *task, uint32_t state) {
     if (task == NULL || !task->isUsed) return;
     task->userState = state;
 }
+
+/**
+ * @brief 获取硬实时任务的用户状态
+ * @param task 硬实时任务控制块指针
+ * @return 当前用户状态，任务无效时返回 0
+ */
 uint32_t Task_GetHardRealTimeUserState(HardRealTimeTask_T *task) {
     if (task == NULL || !task->isUsed) return 0;
     return task->userState;
@@ -1027,10 +1162,22 @@ uint32_t Task_GetHardRealTimeUserState(HardRealTimeTask_T *task) {
 #endif
 
 #if TASK_USE_USER_PARAM
+/**
+ * @brief 设置硬实时任务的用户参数指针
+ * @param task 硬实时任务控制块指针
+ * @param userParam 用户自定义数据指针
+ * @return 无返回值
+ */
 void Task_SetHardRealTimeUserParam(HardRealTimeTask_T *task, void *userParam) {
     if (task == NULL || !task->isUsed) return;
     task->userParam = userParam;
 }
+
+/**
+ * @brief 获取硬实时任务的用户参数指针
+ * @param task 硬实时任务控制块指针
+ * @return 用户自定义数据指针，任务无效时返回 NULL
+ */
 void *Task_GetHardRealTimeUserParam(HardRealTimeTask_T *task) {
     if (task == NULL || !task->isUsed) return NULL;
     return task->userParam;
@@ -1038,6 +1185,11 @@ void *Task_GetHardRealTimeUserParam(HardRealTimeTask_T *task) {
 #endif
 
 #if TASK_USE_TASK_NAME
+/**
+ * @brief 获取硬实时任务名称
+ * @param task 硬实时任务控制块指针
+ * @return 任务名称字符串指针，任务无效时返回 NULL
+ */
 const char *Task_GetHardRealTimeTaskName(HardRealTimeTask_T *task) {
     if (task == NULL || !task->isUsed) return NULL;
     return task->taskName;

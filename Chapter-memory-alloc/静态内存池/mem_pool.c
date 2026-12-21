@@ -11,10 +11,12 @@
 /**
  * @brief  判断地址是否按 MEM_POOL_ALIGN_SIZE 对齐
  * @param  pAddr 待判断地址
+ * @return 1-已对齐，0-未对齐
  * @retval 1-已对齐，0-未对齐
  */
 static uint8_t Mem_IsAligned(const void *pAddr)
 {
+    // 对齐大小为 2 的幂，可用按位与代替取模提高判断效率
     return (((size_t)pAddr) & (MEM_POOL_ALIGN_SIZE - 1u)) == 0u;
 }
 
@@ -24,6 +26,7 @@ static uint8_t Mem_IsAligned(const void *pAddr)
  * @param  pBuffer    用户提供的连续内存，需要按 4 字节对齐
  * @param  blockSize  每块大小，必须为 4 的倍数且不小于 4
  * @param  blockCount 块数量
+ * @return 错误码
  * @retval 错误码
  */
 int8_t Mem_PoolCreate(MemPool_T *pPool, void *pBuffer,
@@ -59,6 +62,7 @@ int8_t Mem_PoolCreate(MemPool_T *pPool, void *pBuffer,
 /**
  * @brief  从内存池申请一块内存
  * @param  pPool 内存池句柄
+ * @return 块地址；池满时返回 NULL
  * @retval 块地址；池满时返回 NULL
  */
 void *Mem_BlockAlloc(MemPool_T *pPool)
@@ -77,6 +81,7 @@ void *Mem_BlockAlloc(MemPool_T *pPool)
         if (pPool->used[index] == MEM_POOL_BLOCK_FREE) {
             pPool->used[index] = MEM_POOL_BLOCK_USED;
             pPool->freeCount--;
+            // 块地址由“起始地址 + 索引×块大小”直接算出，无需链表管理开销
             pBlock = pPool->pBuffer + (size_t)index * pPool->blockSize;
             return (void *)pBlock;
         }
@@ -88,6 +93,7 @@ void *Mem_BlockAlloc(MemPool_T *pPool)
  * @brief  释放由 Mem_BlockAlloc 返回的块
  * @param  pPool  内存池句柄
  * @param  pBlock 需要释放的块地址
+ * @return 错误码
  * @retval 错误码
  */
 int8_t Mem_BlockFree(MemPool_T *pPool, void *pBlock)
@@ -107,6 +113,7 @@ int8_t Mem_BlockFree(MemPool_T *pPool, void *pBlock)
     }
 
     offset = (size_t)((uint8_t *)pBlock - pStart);
+    // 偏移量必须是块大小的整数倍，否则可能传入了块内部地址
     if ((offset % pPool->blockSize) != 0u) {
         return MEM_POOL_ERR_INVALID_POINTER;
     }
@@ -124,6 +131,7 @@ int8_t Mem_BlockFree(MemPool_T *pPool, void *pBlock)
 /**
  * @brief  查询剩余空闲块数
  * @param  pPool 内存池句柄
+ * @return 空闲块数量
  * @retval 空闲块数量
  */
 uint16_t Mem_GetFreeCount(const MemPool_T *pPool)

@@ -5,6 +5,12 @@
 
 static int s_FailCount = 0;
 
+/**
+ * @brief  打印单条测试结果并统计失败数
+ * @param  ok 测试是否通过
+ * @param  pName 测试名称
+ * @return 无返回值
+ */
 static void Check(int ok, const char *pName)
 {
     if (ok) {
@@ -16,6 +22,11 @@ static void Check(int ok, const char *pName)
 }
 
 /* ---------- FIFO 测试 ---------- */
+/**
+ * @brief  验证 FIFO 空满判断、按槽位容量写入和回绕后的数据顺序
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_Fifo(void)
 {
     uint8_t buffer[8];
@@ -53,6 +64,14 @@ static void Test_Fifo(void)
 static uint8_t s_LedCount = 0u;
 static uint8_t s_SensorCount = 0u;
 
+/**
+ * @brief  LED 控制命令回调：打印负载首字节并计数
+ * @param  comIndex 串口索引（本例未使用）
+ * @param  commandId 命令 ID（本例未使用）
+ * @param  pData 命令负载
+ * @param  dataLength 负载长度
+ * @return 无返回值
+ */
 static void Cmd_LedControl(uint16_t comIndex,
                            uint8_t commandId,
                            uint8_t *pData,
@@ -64,6 +83,14 @@ static void Cmd_LedControl(uint16_t comIndex,
     s_LedCount++;
 }
 
+/**
+ * @brief  读取传感器命令回调：仅验证表驱动分发是否生效
+ * @param  comIndex 串口索引（未使用）
+ * @param  commandId 命令 ID（未使用）
+ * @param  pData 负载（未使用）
+ * @param  dataLength 负载长度（未使用）
+ * @return 无返回值
+ */
 static void Cmd_ReadSensor(uint16_t comIndex,
                            uint8_t commandId,
                            uint8_t *pData,
@@ -77,6 +104,11 @@ static void Cmd_ReadSensor(uint16_t comIndex,
     s_SensorCount++;
 }
 
+/**
+ * @brief  验证 HEX 组帧、状态机解析、回调分发与校验错误丢弃
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_Hex(void)
 {
     CmdHexNode_T table[] = {
@@ -115,6 +147,11 @@ static void Test_Hex(void)
     Check(s_LedCount == 1u, "HEX：错误校验码不会再次触发回调");
 }
 
+/**
+ * @brief  运行 FIFO 与 HEX 协议的全部测试
+ * @param  无
+ * @return 0 全部通过；1 存在失败用例
+ */
 int main(void)
 {
     Test_Fifo();

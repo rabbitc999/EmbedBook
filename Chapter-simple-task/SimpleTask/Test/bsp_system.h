@@ -23,7 +23,18 @@ extern "C" {
 #define __WFI() ((void)0)
 
 /* 高精度定时器模拟：由测试文件维护的64位微秒计数器实现 */
+/**
+ * @brief 获取模拟的高精度定时器计数值
+ * @return 当前微秒计数
+ */
 uint64_t Bsp_MockGetTick(void);
+
+/**
+ * @brief 计算两个模拟时间戳之间的微秒差值
+ * @param startTick 起始时间戳
+ * @param endTick 结束时间戳
+ * @return 两个时间戳之间的微秒差
+ */
 uint64_t Bsp_MockGetTimeDiffUs(uint64_t startTick, uint64_t endTick);
 
 #define DWT_GetTick()               Bsp_MockGetTick()

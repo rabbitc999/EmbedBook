@@ -18,6 +18,10 @@ void UI_Main(UI_MenuItem* sender, int16_t inputKey);
 void UI_Image(UI_MenuItem* sender, int16_t inputKey);
 void UI_MPU(UI_MenuItem* sender, int16_t inputKey);
 
+/**
+ * @brief 初始化用户菜单：创建各页面与菜单项，并结束初始化
+ * @return 无返回值
+ */
 void UI_Init(void)
 {
     srand((unsigned int)time(NULL));
@@ -32,6 +36,7 @@ void UI_Init(void)
     UI_Menu* Menu_CheckBox = UI_AddMenu(&MainUI, "多选按钮");
     UI_Menu* Menu_Function = UI_AddMenu(&MainUI, "函数项目");
 
+    // 主菜单：首项为退出项，其余为跳转子菜单的入口
     UI_MenuAddExitItem(Menu_Root, "返回上一级");
     UI_MenuAddJumpItem(Menu_Root, "数据设置", Menu_Setting);
     UI_MenuAddJumpItem(Menu_Root, "单选按钮", Menu_RadioBox);
@@ -42,6 +47,7 @@ void UI_Init(void)
     UI_MenuAddValueItem_Int(Menu_Setting, "整数变量", &A, 0, 100);
     UI_MenuAddValueItem_Float(Menu_Setting, "浮点数变量", &B, 0, 100);
 
+    // 10 个单选项共用 Radio 变量，成立值分别为 0~9，天然互斥
     UI_MenuAddExitItem(Menu_RadioBox, "返回上一级");
     UI_MenuAddChooseItem(Menu_RadioBox, "选项0", &Radio, 0);
     UI_MenuAddChooseItem(Menu_RadioBox, "选项1", &Radio, 1);
@@ -54,6 +60,7 @@ void UI_Init(void)
     UI_MenuAddChooseItem(Menu_RadioBox, "选项8", &Radio, 8);
     UI_MenuAddChooseItem(Menu_RadioBox, "选项9", &Radio, 9);
 
+    // 多选项各自绑定独立变量，可同时为 ENABLE
     UI_MenuAddExitItem(Menu_CheckBox, "返回上一级");
     UI_MenuAddSelectItem(Menu_CheckBox, "选项0", &Check[0]);
     UI_MenuAddSelectItem(Menu_CheckBox, "选项1", &Check[1]);
@@ -79,6 +86,8 @@ void UI_Init(void)
 /**
  * 主界面UI的循环
  * @param inputKey 输入的按键
+ * @brief 由刷新标志驱动一次菜单运行
+ * @return 无返回值
  */
 void UI_While(void)
 {
@@ -93,9 +102,13 @@ void UI_While(void)
 /**
  * 主界面UI的定义
  * @param inputKey 输入的按键
+ * @brief 主界面绘制与 Enter 键进入菜单的处理
+ * @param sender 触发回调的菜单项（主界面为 NULL）
+ * @return 无返回值
  */
 void UI_Main(UI_MenuItem* sender, int16_t inputKey)
 {
+    // 静态标志保证说明文字只绘制一次，避免每帧重绘造成闪烁
     static uint8_t FirstEnter = ENABLE;
     if (FirstEnter == ENABLE)
     {
@@ -119,6 +132,12 @@ void UI_Main(UI_MenuItem* sender, int16_t inputKey)
     }
 }
 
+/**
+ * @brief 函数菜单项示例：显示图像界面并按 Exit 返回菜单
+ * @param sender 触发回调的菜单项
+ * @param inputKey 当前输入的键码
+ * @return 无返回值
+ */
 void UI_Image(UI_MenuItem* sender, int16_t inputKey)
 {
     static uint8_t FirstEnter = ENABLE;
@@ -139,6 +158,12 @@ void UI_Image(UI_MenuItem* sender, int16_t inputKey)
     }
 }
 
+/**
+ * @brief 函数菜单项示例：用随机数模拟陀螺仪数据并按 Exit 返回菜单
+ * @param sender 触发回调的菜单项
+ * @param inputKey 当前输入的键码
+ * @return 无返回值
+ */
 void UI_MPU(UI_MenuItem* sender, int16_t inputKey)
 {
     static uint8_t FirstEnter = ENABLE;
@@ -159,6 +184,7 @@ void UI_MPU(UI_MenuItem* sender, int16_t inputKey)
     }
     else
     {
+        // 非退出按键时模拟实时刷新数据；4 个字符宽用于跳过 "MPU=" 前缀
         UI_ShowString(0, 0, "MPU=");
         UI_ShowInt(4 * UI_CHAR_SIZE_WIDTH, 0, rand());
     }
@@ -167,6 +193,11 @@ void UI_MPU(UI_MenuItem* sender, int16_t inputKey)
 /**
  * UI读取变量
  * @note 需要用户自己实现，并且要包括UI出现的所有变量
+ * @return 无返回值
+ */
+/**
+ * @brief  从存储读取菜单参数（平台移植层）
+ * @retval 无
  */
 void UI_Read(void)
 {
@@ -200,6 +231,12 @@ void UI_Read(void)
  * UI保存变量
  * @param val 需要保存的变量地址
  * @note 需要用户自己实现，并且要包括UI出现的所有变量
+ * @return 无返回值
+ */
+/**
+ * @brief  保存指定变量到存储（平台移植层，需覆盖所有 UI 变量）
+ * @param  val 待保存变量地址
+ * @retval 无
  */
 void UI_Save(uint32_t* val)
 {

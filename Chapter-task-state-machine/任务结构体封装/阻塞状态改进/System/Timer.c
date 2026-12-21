@@ -4,10 +4,14 @@
   * 函    数：定时中断初始化
   * 参    数：无
   * 返 回 值：无
+  * @brief 初始化 TIM6 为 1ms 周期更新中断，为任务调度提供时基
+  * @param 无
+  * @return 无返回值
   */
 void Timer_Init(void)  // 1ms
 {
 	/*开启时钟*/
+	// TIM6 挂在 APB1 总线上，必须先开时钟才能配置其寄存器
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM6, ENABLE);			// 开启TIM6的时钟
 	
 	/*配置时钟源*/
@@ -17,6 +21,7 @@ void Timer_Init(void)  // 1ms
 	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure;				// 定义结构体变量
 	TIM_TimeBaseInitStructure.TIM_ClockDivision = TIM_CKD_DIV1;		// 时钟分频，选择不分频，此参数用于配置滤波器时钟，不影响时基单元功能
 	TIM_TimeBaseInitStructure.TIM_CounterMode = TIM_CounterMode_Up;	// 计数器模式，选择向上计数
+	// PSC=71、ARR=999：72MHz/(72*1000)=1kHz，即每 1ms 产生一次更新中断
 	TIM_TimeBaseInitStructure.TIM_Period = 1000 - 1;				// 计数周期，即ARR的值
 	TIM_TimeBaseInitStructure.TIM_Prescaler = 72 - 1;				// 预分频器，即PSC的值
 	TIM_TimeBaseInitStructure.TIM_RepetitionCounter = 0;			// 重复计数器，高级定时器才会用到

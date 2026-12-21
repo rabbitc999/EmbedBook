@@ -18,6 +18,7 @@ static uint64_t s_SimUs = 0; /* 模拟系统微秒时钟（替代DWT计数器）
 
 /**
   * @brief 获取模拟微秒时钟计数值
+  * @return 当前微秒计数值
   * @retval 当前微秒计数值
   */
 uint64_t Bsp_MockGetTick(void)
@@ -29,6 +30,7 @@ uint64_t Bsp_MockGetTick(void)
   * @brief 计算两个微秒时间点的差值
   * @param startTick 起始时间点
   * @param endTick   结束时间点
+  * @return 微秒差值
   * @retval 微秒差值
   */
 uint64_t Bsp_MockGetTimeDiffUs(uint64_t startTick, uint64_t endTick)
@@ -36,12 +38,21 @@ uint64_t Bsp_MockGetTimeDiffUs(uint64_t startTick, uint64_t endTick)
     return endTick - startTick;
 }
 
+/**
+ * @brief 模拟任务占用CPU时间：直接推进软件微秒时钟
+ * @param us 模拟消耗的微秒数
+ * @return 无返回值
+ */
 /* 模拟任务占用CPU时间（推进微秒时钟，让运行时间统计可观测） */
 static void Test_BurnUs(uint32_t us)
 {
     s_SimUs += us;
 }
 
+/**
+ * @brief 模拟一次1ms定时器中断：推进时钟并调用系统节拍
+ * @return 无返回值
+ */
 /* 模拟1ms定时器中断：推进微秒时钟并调用系统节拍 */
 static void Test_TimerIsr(void)
 {
@@ -49,6 +60,11 @@ static void Test_TimerIsr(void)
     Task_Tick();
 }
 
+/**
+ * @brief 推进仿真时间：每1ms执行一次定时器中断与主循环调度
+ * @param ms 要推进的毫秒数
+ * @return 无返回值
+ */
 /* 推进仿真时间：每1ms执行一次"定时器中断 + 主循环调度" */
 static void Test_AdvanceMs(uint32_t ms)
 {
@@ -72,6 +88,7 @@ static uint32_t s_TotalFailCount = 0; /* 失败的断言计数 */
   * @brief 记录单条断言结果（支持printf风格格式化描述）
   * @param isPass 断言是否通过
   * @param desc   断言描述（格式字符串）
+  * @return 无返回值
   */
 static void Test_Report(int isPass, const char *desc, ...)
 {
@@ -99,6 +116,11 @@ static void Test_Report(int isPass, const char *desc, ...)
 
 static uint32_t s_PeriodRunCount = 0; /* 周期任务运行计数 */
 
+/**
+ * @brief 周期任务回调：每次运行后请求10ms后再调度
+ * @param param 任务参数（本用例未使用）
+ * @return 由 Task_Delay 构造的10ms周期返回值
+ */
 /* 周期任务回调：固定10ms周期 */
 static TaskRet_T Test_PeriodicCallback(TaskParam_T *param)
 {
@@ -110,6 +132,11 @@ static TaskRet_T Test_PeriodicCallback(TaskParam_T *param)
 static uint32_t s_DynRunCount = 0;        /* 动态周期任务运行计数 */
 static TaskTick_T s_DynRunTicks[4] = {0}; /* 每次运行时的系统时刻 */
 
+/**
+ * @brief 动态周期任务回调：首次延时5ms，之后改为25ms
+ * @param param 任务参数（本用例未使用）
+ * @return 携带新周期的返回值
+ */
 /* 动态周期任务回调：首次延时5ms，之后延时25ms */
 static TaskRet_T Test_DynPeriodCallback(TaskParam_T *param)
 {
@@ -124,6 +151,11 @@ static TaskRet_T Test_DynPeriodCallback(TaskParam_T *param)
 
 static uint32_t s_OnceRunCount = 0; /* 单次任务运行计数 */
 
+/**
+ * @brief 单次任务回调：执行一次后返回退出值使任务自动禁用
+ * @param param 任务参数（本用例未使用）
+ * @return 由 Task_Exit 构造的退出返回值
+ */
 /* 单次任务回调：执行一次后通过Task_Exit自动禁用 */
 static TaskRet_T Test_OnceCallback(TaskParam_T *param)
 {
@@ -135,6 +167,11 @@ static TaskRet_T Test_OnceCallback(TaskParam_T *param)
 static uint32_t s_DeleteRunCountA = 0; /* 删除测试任务A运行计数 */
 static uint32_t s_DeleteRunCountB = 0; /* 删除测试任务B运行计数 */
 
+/**
+ * @brief 删除测试任务A的回调：累计运行次数并请求5ms后重跑
+ * @param param 任务参数（本用例未使用）
+ * @return 5ms 周期返回值
+ */
 /* 删除测试任务A回调 */
 static TaskRet_T Test_DeleteCallbackA(TaskParam_T *param)
 {
@@ -143,6 +180,11 @@ static TaskRet_T Test_DeleteCallbackA(TaskParam_T *param)
     return Task_Delay(5);
 }
 
+/**
+ * @brief 删除测试任务B的回调：累计运行次数并请求5ms后重跑
+ * @param param 任务参数（本用例未使用）
+ * @return 5ms 周期返回值
+ */
 /* 删除测试任务B回调 */
 static TaskRet_T Test_DeleteCallbackB(TaskParam_T *param)
 {
@@ -153,6 +195,11 @@ static TaskRet_T Test_DeleteCallbackB(TaskParam_T *param)
 
 static uint32_t s_StatRunCount = 0; /* 统计任务运行计数 */
 
+/**
+ * @brief 时间统计任务回调：模拟占用500us并请求5ms后重跑
+ * @param param 任务参数（本用例未使用）
+ * @return 5ms 周期返回值
+ */
 /* 时间统计任务回调：每次运行占用500us模拟CPU时间 */
 static TaskRet_T Test_StatCallback(TaskParam_T *param)
 {
@@ -162,6 +209,11 @@ static TaskRet_T Test_StatCallback(TaskParam_T *param)
     return Task_Delay(5);
 }
 
+/**
+ * @brief 空闲检测任务回调：使用100ms长周期制造调度空闲间隙
+ * @param param 任务参数（本用例未使用）
+ * @return 100ms 周期返回值
+ */
 /* 空闲检测任务回调：长周期任务，让系统在间隙处于空闲态 */
 static TaskRet_T Test_IdleCallback(TaskParam_T *param)
 {
@@ -171,6 +223,10 @@ static TaskRet_T Test_IdleCallback(TaskParam_T *param)
 
 static uint32_t s_HeartbeatCount = 0; /* 阻塞延时心跳计数 */
 
+/**
+ * @brief 阻塞延时心跳回调：模拟定时器中断持续到来
+ * @return 始终返回0，表示不打断延时
+ */
 /* 阻塞延时心跳回调：模拟定时器中断持续到来 */
 static uint8_t Test_HeartbeatCallback(void)
 {
@@ -184,6 +240,10 @@ static uint8_t s_BreakReturn = 0;     /* 可打断延时的返回值 */
 static TaskTick_T s_BlockStartTick = 0; /* 阻塞开始时刻 */
 static TaskTick_T s_BlockEndTick = 0;   /* 阻塞结束时刻 */
 
+/**
+ * @brief 可打断延时的心跳回调：累计到第5次心跳时请求打断
+ * @return 0=继续延时，1=打断延时
+ */
 /* 可打断延时心跳回调：心跳达到5次时请求打断 */
 static uint8_t Test_BreakHeartbeatCallback(void)
 {
@@ -192,6 +252,11 @@ static uint8_t Test_BreakHeartbeatCallback(void)
     return (s_BreakCount >= 5) ? 1 : 0;
 }
 
+/**
+ * @brief 阻塞延时任务回调：依次验证 DelayUntil 与可打断的 DelayInterrupt
+ * @param param 任务参数（本用例未使用）
+ * @return 由 Task_Exit 构造的退出返回值
+ */
 /* 阻塞延时任务回调：任务内使用DelayUntil/DelayInterrupt进行协程式阻塞延时 */
 static TaskRet_T Test_BlockDelayCallback(TaskParam_T *param)
 {
@@ -203,6 +268,11 @@ static TaskRet_T Test_BlockDelayCallback(TaskParam_T *param)
     return Task_Exit();
 }
 
+/**
+ * @brief 演示任务回调：模拟传感器采集占用150us
+ * @param param 任务参数（本用例未使用）
+ * @return 20ms 周期返回值
+ */
 /* 演示任务回调：传感器采集，占用150us */
 static TaskRet_T Test_DemoSensorCallback(TaskParam_T *param)
 {
@@ -211,6 +281,11 @@ static TaskRet_T Test_DemoSensorCallback(TaskParam_T *param)
     return Task_Delay(20);
 }
 
+/**
+ * @brief 演示任务回调：模拟LED闪烁，使用500ms长周期
+ * @param param 任务参数（本用例未使用）
+ * @return 500ms 周期返回值
+ */
 /* 演示任务回调：LED闪烁 */
 static TaskRet_T Test_DemoLedCallback(TaskParam_T *param)
 {
@@ -218,6 +293,11 @@ static TaskRet_T Test_DemoLedCallback(TaskParam_T *param)
     return Task_Delay(500);
 }
 
+/**
+ * @brief 演示任务回调：上电初始化，打印提示后退出
+ * @param param 任务参数（本用例未使用）
+ * @return 由 Task_Exit 构造的退出返回值
+ */
 /* 演示任务回调：上电初始化，仅执行一次 */
 static TaskRet_T Test_DemoInitCallback(TaskParam_T *param)
 {
@@ -232,6 +312,7 @@ static TaskRet_T Test_DemoInitCallback(TaskParam_T *param)
 
 /**
   * @brief 用例1：定时运行（周期任务按设定周期被调度）
+  * @return 无返回值
   */
 static void Test_VerifyPeriodicTask(void)
 {
@@ -247,6 +328,7 @@ static void Test_VerifyPeriodicTask(void)
 
 /**
   * @brief 用例2：任务内Delay动态修改下次运行周期
+  * @return 无返回值
   */
 static void Test_VerifyDynamicPeriod(void)
 {
@@ -271,6 +353,7 @@ static void Test_VerifyDynamicPeriod(void)
 
 /**
   * @brief 用例3：单次运行（Task_Exit后自动禁用，可重新启用再次运行）
+  * @return 无返回值
   */
 static void Test_VerifyOnceTask(void)
 {
@@ -292,6 +375,7 @@ static void Test_VerifyOnceTask(void)
 
 /**
   * @brief 用例4：任务禁用与启用
+  * @return 无返回值
   */
 static void Test_VerifyDisableEnable(void)
 {
@@ -318,6 +402,7 @@ static void Test_VerifyDisableEnable(void)
 
 /**
   * @brief 用例5：任务删除与任务池槽位复用
+  * @return 无返回值
   */
 static void Test_VerifyDeleteTask(void)
 {
@@ -353,6 +438,7 @@ static void Test_VerifyDeleteTask(void)
 
 /**
   * @brief 用例6：立即执行（不等周期到，直接唤醒任务）
+  * @return 无返回值
   */
 static void Test_VerifyRunImmediately(void)
 {
@@ -375,6 +461,7 @@ static void Test_VerifyRunImmediately(void)
 
 /**
   * @brief 用例7：任务情况输出（字符串缓冲区安全写入）
+  * @return 无返回值
   */
 static void Test_VerifyInfoOutput(void)
 {
@@ -399,6 +486,7 @@ static void Test_VerifyInfoOutput(void)
         Test_Report(strstr(infoBuffer, "系统总运行时间") != NULL, "输出包含系统运行时间");
 
         /* 小缓冲区：故意传入32字节长度，缓冲区实际512字节，尾部作金丝雀内存检测越界 */
+        // 0xCC 是未使用内存常见填充值：若输出越界，尾部金丝雀会被改写
         memset(canaryBuffer, (int)0xCC, sizeof(canaryBuffer));
         Task_GetInfo(canaryBuffer, 32);
         Test_Report(canaryBuffer[31] == '\0', "小缓冲区输出以字符串终止符结尾");
@@ -416,6 +504,7 @@ static void Test_VerifyInfoOutput(void)
 
 /**
   * @brief 用例8：任务占用时间统计（单次耗时/总耗时/个体占用率）
+  * @return 无返回值
   */
 static void Test_VerifyRunTimeStats(void)
 {
@@ -435,6 +524,7 @@ static void Test_VerifyRunTimeStats(void)
 
 /**
   * @brief 用例9：空闲标志（无就绪任务时调度器进入空闲）
+  * @return 无返回值
   */
 static void Test_VerifyIdleFlag(void)
 {
@@ -453,6 +543,7 @@ static void Test_VerifyIdleFlag(void)
 
 /**
   * @brief 用例10：同一任务不会被重复入队重复执行
+  * @return 无返回值
   */
 static void Test_VerifyNoDuplicateRun(void)
 {
@@ -475,6 +566,7 @@ static void Test_VerifyNoDuplicateRun(void)
 
 /**
   * @brief 用例11：空指针与空队列安全性
+  * @return 无返回值
   */
 static void Test_VerifyNullSafety(void)
 {
@@ -501,6 +593,7 @@ static void Test_VerifyNullSafety(void)
 
 /**
   * @brief 用例12：任务内阻塞延时（DelayUntil / DelayInterrupt），阻塞期间保持其他任务调度
+  * @return 无返回值
   */
 static void Test_VerifyBlockingDelay(void)
 {
@@ -531,6 +624,7 @@ static void Test_VerifyBlockingDelay(void)
 /**
   * @brief 演示场景：构造典型任务集运行后，输出完整任务情况表
   * @note  在模拟中断内调用实时任务计时接口，展示实时任务CPU占用统计
+  * @return 无返回值
   */
 static void Test_RunDemo(void)
 {
@@ -567,6 +661,10 @@ static void Test_RunDemo(void)
 /* 入口 */
 /* =================================================================================== */
 
+/**
+ * @brief 测试入口：依次运行全部用例并汇总通过/失败数量
+ * @return 全部用例通过返回0，否则返回1
+ */
 int main(void)
 {
     setvbuf(stdout, NULL, _IONBF, 0); /* 无缓冲输出，崩溃时保留已完成用例的打印 */

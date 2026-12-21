@@ -1,6 +1,9 @@
 #ifndef __OLED_FONT_H
 #define __OLED_FONT_H
 
+/**
+ * @brief OLED 8x16 ASCII 字模库：逐行存储，每个字符占 16 字节
+ */
 /*OLED字模库，宽8像素，高16像素*/
 const uint8_t OLED_F8x16[][16]=
 {

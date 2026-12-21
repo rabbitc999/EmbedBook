@@ -12,6 +12,7 @@
  * @param  samples 输出采样数组。
  * @param  length 采样点数。
  * @param  sampleFrequency 采样频率，单位为赫兹。
+ * @return 无返回值。
  * @retval 无。
  * @note   二十赫兹分量的幅值设置为零点五。
  */
@@ -30,6 +31,8 @@ static void FFT_GenerateSignal(float *samples, uint16_t length, float sampleFreq
 
 /**
  * @brief  演示加窗、FFT 计算和单边幅值谱输出。
+ * @param  无
+ * @return 0 表示示例执行结束，负数表示算法调用失败。
  * @retval 0 表示示例执行结束，负数表示算法调用失败。
  * @note   单片机工程可把输入数组替换为 ADC 定时采样缓冲区。
  */

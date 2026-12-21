@@ -9,12 +9,18 @@ static union __AlignBuffer_T
     uint32_t alignWord;
 } s_Buffer;
 
+/** 演示用的二维点对象，大小 4 字节，可由 32 字节块容纳 */
 typedef struct __Point_T
 {
     int16_t x;
     int16_t y;
 } Point_T;
 
+/**
+ * @brief  演示用固定块池分配 Point_T 对象并释放
+ * @param  无
+ * @return 0 成功；-1 初始化或申请失败
+ */
 int main(void)
 {
     MemPool_T pool;

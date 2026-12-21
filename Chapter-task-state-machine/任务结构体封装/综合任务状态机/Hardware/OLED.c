@@ -6,6 +6,10 @@
 #define OLED_W_SDA(x)		GPIO_WriteBit(GPIOB, GPIO_Pin_7, (BitAction)(x))
 
 /*引脚初始化*/
+/**
+ * @brief 初始化 OLED 所用的 I2C 软件时序 GPIO
+ * @return 无返回值（void）
+ */
 void OLED_I2C_Init(void)
 {
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE);
@@ -26,6 +30,7 @@ void OLED_I2C_Init(void)
   * @brief  I2C开始
   * @param  无
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_I2C_Start(void)
 {
@@ -39,6 +44,7 @@ void OLED_I2C_Start(void)
   * @brief  I2C停止
   * @param  无
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_I2C_Stop(void)
 {
@@ -51,6 +57,7 @@ void OLED_I2C_Stop(void)
   * @brief  I2C发送一个字节
   * @param  Byte 要发送的一个字节
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_I2C_SendByte(uint8_t Byte)
 {
@@ -69,6 +76,7 @@ void OLED_I2C_SendByte(uint8_t Byte)
   * @brief  OLED写命令
   * @param  Command 要写入的命令
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_WriteCommand(uint8_t Command)
 {
@@ -83,6 +91,7 @@ void OLED_WriteCommand(uint8_t Command)
   * @brief  OLED写数据
   * @param  Data 要写入的数据
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_WriteData(uint8_t Data)
 {
@@ -98,6 +107,7 @@ void OLED_WriteData(uint8_t Data)
   * @param  Y 以左上角为原点，向下方向的坐标，范围：0~7
   * @param  X 以左上角为原点，向右方向的坐标，范围：0~127
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_SetCursor(uint8_t Y, uint8_t X)
 {
@@ -110,6 +120,7 @@ void OLED_SetCursor(uint8_t Y, uint8_t X)
   * @brief  OLED清屏
   * @param  无
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_Clear(void)
 {  
@@ -130,6 +141,7 @@ void OLED_Clear(void)
   * @param  Column 列位置，范围：1~16
   * @param  Char 要显示的一个字符，范围：ASCII可见字符
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_ShowChar(uint8_t Line, uint8_t Column, char Char)
 {      	
@@ -152,6 +164,7 @@ void OLED_ShowChar(uint8_t Line, uint8_t Column, char Char)
   * @param  Column 起始列位置，范围：1~16
   * @param  String 要显示的字符串，范围：ASCII可见字符
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_ShowString(uint8_t Line, uint8_t Column, char *String)
 {
@@ -165,6 +178,7 @@ void OLED_ShowString(uint8_t Line, uint8_t Column, char *String)
 /**
   * @brief  OLED次方函数
   * @retval 返回值等于X的Y次方
+   * @return 函数返回值（具体含义见实现）
   */
 uint32_t OLED_Pow(uint32_t X, uint32_t Y)
 {
@@ -183,6 +197,7 @@ uint32_t OLED_Pow(uint32_t X, uint32_t Y)
   * @param  Number 要显示的数字，范围：0~4294967295
   * @param  Length 要显示数字的长度，范围：1~10
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_ShowNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Length)
 {
@@ -200,6 +215,7 @@ void OLED_ShowNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Length)
   * @param  Number 要显示的数字，范围：-2147483648~2147483647
   * @param  Length 要显示数字的长度，范围：1~10
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_ShowSignedNum(uint8_t Line, uint8_t Column, int32_t Number, uint8_t Length)
 {
@@ -228,6 +244,7 @@ void OLED_ShowSignedNum(uint8_t Line, uint8_t Column, int32_t Number, uint8_t Le
   * @param  Number 要显示的数字，范围：0~0xFFFFFFFF
   * @param  Length 要显示数字的长度，范围：1~8
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_ShowHexNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Length)
 {
@@ -253,6 +270,7 @@ void OLED_ShowHexNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Leng
   * @param  Number 要显示的数字，范围：0~1111 1111 1111 1111
   * @param  Length 要显示数字的长度，范围：1~16
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_ShowBinNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Length)
 {
@@ -267,6 +285,7 @@ void OLED_ShowBinNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Leng
   * @brief  OLED初始化
   * @param  无
   * @retval 无
+   * @return 无返回值（void）
   */
 void OLED_Init(void)
 {

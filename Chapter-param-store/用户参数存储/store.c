@@ -7,6 +7,8 @@ ParamData_T g_ParamData = { 0 };
 
 /**
   * @brief  将参数数据加载到全局变量
+  * @param  无
+  * @return 无返回值
   */
 static void Param_ReadToGlobal(void)
 {
@@ -69,6 +71,8 @@ static void Param_ReadToGlobal(void)
 
 /**
   * @brief  初始化存储模块
+  * @param  无
+  * @return 无返回值
   */
 void Param_Init(void)
 {
@@ -79,7 +83,7 @@ void Param_Init(void)
         return;
     }
 
-    /* 验证魔数 */
+    /* 验证魔数：不匹配说明 Flash 未初始化或结构体布局已变化，需重建默认参数 */
     if (g_ParamData.MagicNumber != PARAM_MAGIC_NUMBER)
     {
         DEBUG_PRINTF("警告：魔数不匹配，请详细检查设置\r\n");
@@ -93,6 +97,7 @@ void Param_Init(void)
 /**
   * @brief  保存数据到 SPI Flash
   * @param  saveFlags 保存标志位，指定需要保存的数据类别
+  * @return 无返回值
   */
 void Param_Save(uint16_t saveFlags)
 {
@@ -200,6 +205,7 @@ void Param_Save(uint16_t saveFlags)
 /**
   * @brief  从文件中读取参数数据
   * @param  filePath 文件路径
+  * @return 无返回值
   */
 void Param_Load(char *filePath)
 {
@@ -217,6 +223,7 @@ void Param_Load(char *filePath)
 /**
   * @brief  导出参数数据到文件
   * @param  filePath 文件路径
+  * @return 无返回值
   */
 void Param_Export(char *filePath)
 {
@@ -230,6 +237,7 @@ void Param_Export(char *filePath)
 /**
   * @brief  恢复默认参数设置
   * @param  saveFlags 保存标志位，指定需要恢复的数据类别
+  * @return 无返回值
   */
 void Param_LoadDefault(uint16_t saveFlags)
 {
@@ -397,6 +405,8 @@ void Param_LoadDefault(uint16_t saveFlags)
 
 /**
   * @brief  清理参数数据并恢复到默认设置
+  * @param  无
+  * @return 无返回值
   * @note   这将清除所有数据并恢复到默认设置，慎用！
   */
 void Param_Clear(void)
@@ -411,13 +421,14 @@ void Param_Clear(void)
 /**
   * @brief  从外部参数数据加载到全局变量
   * @param  data 指向外部参数数据的指针
+  * @return 无返回值
   */
 void Param_LoadFromData(ParamData_T *data)
 {
     /* 验证指针的合法性 */
     if (data == NULL) { return; }
 
-    /* 验证魔数 */
+    /* 验证魔数：拒绝版本不匹配的外部数据，避免按错误布局解释字段 */
     if (data->MagicNumber != PARAM_MAGIC_NUMBER)
     {
         DEBUG_PRINTF("警告：魔数不匹配，请详细检查设置\r\n");
@@ -435,6 +446,7 @@ void Param_LoadFromData(ParamData_T *data)
 /**
   * @brief  从全局变量导出到参数数据
   * @param  data 指向外部参数数据的指针
+  * @return 无返回值
   */
 void Param_ExportToData(ParamData_T *data)
 {

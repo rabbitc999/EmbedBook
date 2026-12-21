@@ -1,6 +1,9 @@
 #include "stm32f10x.h"                  // Device header
 
 /**
+ * @brief 初始化 TIM6，配置为 1ms 周期的更新中断时基
+ * @param 无
+ * @return 无返回值
   * 函    数：定时中断初始化
   * 参    数：无
   * 返 回 值：无

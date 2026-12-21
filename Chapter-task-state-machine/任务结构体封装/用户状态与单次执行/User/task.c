@@ -23,6 +23,7 @@ static uint8_t Task_IsNotNormalFlag(TaskListTag_T TaskTag)
  * 1. 更新所有等待/运行任务的计时器
  * 2. 将计时达到周期的任务置为运行状态
  * 3. 自动修复异常状态任务
+ * @return 无返回值（void）
  */
 void Task_Tick(void)
 {
@@ -59,6 +60,7 @@ void Task_Tick(void)
  * 1. 执行处于运行状态的任务
  * 2. 处理任务回调返回值
  * 3. 管理任务状态转换
+ * @return 无返回值（void）
  */
 void Task_Loop(void)
 {
@@ -116,6 +118,7 @@ void Task_Loop(void)
  * @brief 启用指定任务
  * @param TaskTag 任务标签
  * @note 将任务置为等待状态并恢复默认周期
+ * @return 无返回值（void）
  */
 void Task_Enable(TaskListTag_T TaskTag)
 {
@@ -129,6 +132,7 @@ void Task_Enable(TaskListTag_T TaskTag)
  * @brief 禁用指定任务
  * @param TaskTag 任务标签
  * @note 任务将不再参与调度
+ * @return 无返回值（void）
  */
 void Task_Disable(TaskListTag_T TaskTag)
 {
@@ -141,6 +145,7 @@ void Task_Disable(TaskListTag_T TaskTag)
  * @param TaskTag 任务标签
  * @param State 新的用户状态值
  * @note 用户状态由任务回调函数维护使用
+ * @return 无返回值（void）
  */
 void Task_SetState(TaskListTag_T TaskTag, uint16_t State)
 {
@@ -164,6 +169,7 @@ uint16_t Task_GetState(TaskListTag_T TaskTag)
  * @brief 立即执行指定任务
  * @param TaskTag 任务标签
  * @note 任务将在下次Task_Loop时执行
+ * @return 无返回值（void）
  */
 void Task_RunImmediately(TaskListTag_T TaskTag)
 {
@@ -175,6 +181,7 @@ void Task_RunImmediately(TaskListTag_T TaskTag)
  * @brief 单次执行指定任务
  * @param TaskTag 任务标签
  * @note 任务执行后自动禁用
+ * @return 无返回值（void）
  */
 void Task_RunOnce(TaskListTag_T TaskTag)
 {
@@ -186,6 +193,7 @@ void Task_RunOnce(TaskListTag_T TaskTag)
  * @brief 初始化任务调度器
  * @param TaskList 任务数组指针
  * @note 必须在调用其他任务接口前初始化
+ * @return 无返回值（void）
  */
 void Task_Init(Task_T *TaskList)
 {

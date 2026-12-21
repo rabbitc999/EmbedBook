@@ -4,9 +4,19 @@
 /* 系统时间获取函数（示例） */
 #ifdef _WIN32
 #include <windows.h>
+/**
+ * @brief  获取毫秒系统时间（Windows 版本）
+ * @param  无
+ * @return 自系统启动以来的毫秒数
+ */
 uint32_t GetTimerMs(void) { return GetTickCount(); }
 #else
 #include <sys/time.h>
+/**
+ * @brief  获取毫秒系统时间（Linux 版本）
+ * @param  无
+ * @return 自 Unix 纪元以来的毫秒数（截断为 uint32_t）
+ */
 uint32_t GetTimerMs(void) {
     struct timeval tv;
     gettimeofday(&tv, NULL);
@@ -22,6 +32,11 @@ static uint8_t s_Stack1[1024 * 10];
 static uint8_t s_Stack2[1024 * 10];
 
 /* 任务函数示例 */
+/**
+ * @brief  独立栈任务示例：周期性延时并通知条件变量，重复 5 次后退出
+ * @param  arg 创建任务时传入的参数
+ * @return 无返回值
+ */
 void TaskFunc1(int arg)
 {
     int cnt = 5;
@@ -34,6 +49,11 @@ void TaskFunc1(int arg)
     printf("[%u ms][%u] TaskFunc1 exit\n", GetTimerMs(), Task_GetPid());
 }
 
+/**
+ * @brief  独立栈任务示例：持续等待条件变量并打印被唤醒信息
+ * @param  arg 创建任务时传入的参数
+ * @return 无返回值
+ */
 void TaskFunc2(int arg)
 {
     printf("[%u ms][%u] TaskFunc2 start, arg=%d\n", GetTimerMs(), Task_GetPid(), arg);
@@ -43,6 +63,11 @@ void TaskFunc2(int arg)
     }
 }
 
+/**
+ * @brief  创建两类示例任务并启动协作式调度器
+ * @param  无
+ * @return 正常情况下不会返回
+ */
 int main(void)
 {
     Task_Init(GetTimerMs);

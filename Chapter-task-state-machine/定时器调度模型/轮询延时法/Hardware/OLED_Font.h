@@ -2,6 +2,9 @@
 #define __OLED_FONT_H
 
 /*OLED字模库，宽8像素，高16像素*/
+/**
+ * @brief OLED 8x16 ASCII 点阵字模(逐行、阴码、顺向)
+ */
 const uint8_t OLED_F8x16[][16]=
 {
 	0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,

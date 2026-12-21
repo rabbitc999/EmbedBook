@@ -3,13 +3,36 @@
 
 #include "stm32f10x.h"  // 包含STM32F10x系列微控制器的头文件
 
+// 以下计数阈值按 20ms 一拍换算
+// 20ms ×400 = 8s，超过此值判定为长按
 #define KEY_LONG_COUNTER    400
+// 长按后每 50 拍（1s）产生一次连发事件
 #define KEY_REPEAT_COUNTER  50
 
+/**
+ * @brief 初始化按键 GPIO 为上拉输入
+ * @return 无返回值（void）
+ */
 void KEY_Init(void);
+/**
+ * @brief 读取 KEY1 引脚电平（按下返回 1）
+ * @return 函数返回值（具体含义见实现）
+ */
 uint8_t KEY1_Get(void);
+/**
+ * @brief 读取 KEY2 引脚电平（按下返回 1）
+ * @return 函数返回值（具体含义见实现）
+ */
 uint8_t KEY2_Get(void);
+/**
+ * @brief 读取 KEY3 引脚电平（按下返回 1）
+ * @return 函数返回值（具体含义见实现）
+ */
 uint8_t KEY3_Get(void);
+/**
+ * @brief 读取 KEY4 引脚电平（按下返回 1）
+ * @return 函数返回值（具体含义见实现）
+ */
 uint8_t KEY4_Get(void);
 
 // 状态
@@ -48,9 +71,28 @@ typedef enum tagKey_T
     KEY_COUNT
 } Key_T;
 
+/**
+ * @brief 按键状态机：20ms 周期检测按下/长按/连发并产生事件
+ * @return 无返回值（void）
+ */
 void Key_StateUpdate(void);
+/**
+ * @brief 读取并清除单击事件
+ * @param key 按键编号
+ * @return 函数返回值（具体含义见实现）
+ */
 uint8_t Key_GetClickEvent(Key_T key);
+/**
+ * @brief 读取并清除长按事件
+ * @param key 按键编号
+ * @return 函数返回值（具体含义见实现）
+ */
 uint8_t Key_GetLongEvent(Key_T key);
+/**
+ * @brief 读取并清除连发事件
+ * @param key 按键编号
+ * @return 函数返回值（具体含义见实现）
+ */
 uint8_t Key_GetRepeatEvent(Key_T key);
 
 #endif

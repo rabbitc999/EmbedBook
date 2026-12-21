@@ -54,16 +54,62 @@ typedef struct tagTask_T
 #define TASK_DEFAULT_INIT          TASK_SYSTEM_STATE_WAIT, 0, 0, 0    // 默认初始化值
 
 /* 系统接口函数声明 */
+/**
+ * @brief 初始化任务调度器并绑定任务表
+ * @param TaskList 任务数组首地址
+ * @return 无返回值
+ */
 void Task_Init(Task_T *TaskList);  // 初始化任务调度器
+/**
+ * @brief 系统节拍处理，在 1ms 定时中断中调用
+ * @param 无
+ * @return 无返回值
+ */
 void Task_Tick(void);              // 系统节拍处理（定时器中断调用）
+/**
+ * @brief 任务调度主循环，在主循环中持续调用
+ * @param 无
+ * @return 无返回值
+ */
 void Task_Loop(void);              // 任务调度主循环（主循环调用）
 
+/**
+ * @brief 设置任务的用户状态
+ * @param TaskTag 任务标签
+ * @param State 新状态值
+ * @return 无返回值
+ */
 void Task_SetState(TaskListTag_T TaskTag, uint16_t State);  // 设置任务用户状态
+/**
+ * @brief 获取任务的用户状态
+ * @param TaskTag 任务标签
+ * @return 当前用户状态值
+ */
 uint16_t Task_GetState(TaskListTag_T TaskTag);  // 获取任务用户状态
 
+/**
+ * @brief 启用指定任务
+ * @param TaskTag 任务标签
+ * @return 无返回值
+ */
 void Task_Enable(TaskListTag_T TaskTag);    // 启用任务
+/**
+ * @brief 禁用指定任务
+ * @param TaskTag 任务标签
+ * @return 无返回值
+ */
 void Task_Disable(TaskListTag_T TaskTag);   // 禁用任务
+/**
+ * @brief 使指定任务在下次调度立即执行
+ * @param TaskTag 任务标签
+ * @return 无返回值
+ */
 void Task_RunImmediately(TaskListTag_T TaskTag);  // 立即执行任务
+/**
+ * @brief 使指定任务仅执行一次后自动禁用
+ * @param TaskTag 任务标签
+ * @return 无返回值
+ */
 void Task_RunOnce(TaskListTag_T TaskTag);   // 单次执行任务
 
 #endif

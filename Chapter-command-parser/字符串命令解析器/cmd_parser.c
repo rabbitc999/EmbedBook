@@ -16,11 +16,13 @@
 /**
  * @brief  计算命令名的哈希值并映射到表下标
  * @param  pName 命令名字符串
+ * @return 0~CMD_TABLE_CAP-1 的表下标
  * @retval 0~CMD_TABLE_CAP-1
  * @note   FNV-1a 算法，仅用于均匀散列，不承担安全用途
  */
 static uint8_t Cmd_CalcHash(const char *pName)
 {
+    // FNV-1a 偏移基值：选它不是出于密码学安全，只为让短命令名分布均匀
     uint32_t hash = 2166136261u;
     const uint8_t *p = (const uint8_t *)pName;
 
@@ -35,6 +37,7 @@ static uint8_t Cmd_CalcHash(const char *pName)
  * @brief  把一段参数字符串识别为动态类型
  * @param  pToken 以 '\0' 结尾的参数文本
  * @param  pParam 输出参数
+ * @return 错误码
  * @retval 错误码
  */
 static int8_t Cmd_ParseParam(const char *pToken, Param_T *pParam)
@@ -97,6 +100,7 @@ static int8_t Cmd_ParseParam(const char *pToken, Param_T *pParam)
  * @param  pLine   可修改的命令行缓冲
  * @param  argv    参数数组
  * @param  maxArgs 最大参数个数
+ * @return 参数个数
  * @retval 参数个数
  */
 static uint8_t Cmd_Tokenize(char *pLine, Param_T *argv, uint8_t maxArgs)
@@ -145,6 +149,7 @@ static uint8_t Cmd_Tokenize(char *pLine, Param_T *argv, uint8_t maxArgs)
  * @brief  在哈希表中查找命令
  * @param  pParser 解析器句柄
  * @param  pName   命令名
+ * @return 表项指针；未找到返回 NULL
  * @retval 表项指针；未找到返回 NULL
  */
 static CmdItem_T *Cmd_FindItem(CmdParser_T *pParser, const char *pName)
@@ -158,6 +163,7 @@ static CmdItem_T *Cmd_FindItem(CmdParser_T *pParser, const char *pName)
             (strcmp(pParser->table[index].name, pName) == 0)) {
             return &pParser->table[index];
         }
+        // 哈希冲突时线性探测下一槽，最多查完整张表避免死循环
         index = (uint8_t)((index + 1u) % CMD_TABLE_CAP);
         loop++;
     }
@@ -167,6 +173,7 @@ static CmdItem_T *Cmd_FindItem(CmdParser_T *pParser, const char *pName)
 /**
  * @brief  初始化解析器
  * @param  pParser 解析器句柄
+ * @return 错误码
  * @retval 错误码
  */
 int8_t Cmd_ParserInit(CmdParser_T *pParser)
@@ -188,6 +195,7 @@ int8_t Cmd_ParserInit(CmdParser_T *pParser)
  * @param  pParser   解析器句柄
  * @param  pCmdName  命令名
  * @param  handler   处理函数
+ * @return 错误码
  * @retval 错误码
  */
 int8_t Cmd_ParserRegister(CmdParser_T *pParser,
@@ -234,6 +242,7 @@ int8_t Cmd_ParserRegister(CmdParser_T *pParser,
  * @brief  解析并执行一行命令
  * @param  pParser 解析器句柄
  * @param  pLine   原始命令行，如 "car 1.0 2.0 0.5"
+ * @return 错误码；handler 返回值原样透传
  * @retval 错误码
  */
 int8_t Cmd_ParserRun(CmdParser_T *pParser, const char *pLine)
@@ -250,6 +259,7 @@ int8_t Cmd_ParserRun(CmdParser_T *pParser, const char *pLine)
         return CMD_ERR_TOO_LONG;
     }
 
+    // Tokenize 会用 '\\0' 切开 token，因此必须操作副本，不能改动调用方字符串
     strcpy(lineBuffer, pLine);
     argc = Cmd_Tokenize(lineBuffer, argv, CMD_ARGS_MAX);
     if (argc == 0u) {
@@ -272,6 +282,7 @@ int8_t Cmd_ParserRun(CmdParser_T *pParser, const char *pLine)
 /**
  * @brief  获取参数类型的字符串名
  * @param  type 参数类型
+ * @return 类型名字符串
  * @retval 类型名字符串
  */
 const char *Cmd_ParamTypeName(ParamType_T type)

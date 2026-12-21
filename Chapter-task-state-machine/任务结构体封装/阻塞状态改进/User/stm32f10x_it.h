@@ -35,14 +35,59 @@
 /* Exported macro ------------------------------------------------------------*/
 /* Exported functions ------------------------------------------------------- */
 
+/**
+ * @brief 不可屏蔽中断服务函数
+ * @param 无
+ * @return 无返回值
+ */
 void NMI_Handler(void);
+/**
+ * @brief 硬件错误中断服务函数
+ * @param 无
+ * @return 无返回值
+ */
 void HardFault_Handler(void);
+/**
+ * @brief 存储器管理错误中断服务函数
+ * @param 无
+ * @return 无返回值
+ */
 void MemManage_Handler(void);
+/**
+ * @brief 总线错误中断服务函数
+ * @param 无
+ * @return 无返回值
+ */
 void BusFault_Handler(void);
+/**
+ * @brief 用法错误中断服务函数
+ * @param 无
+ * @return 无返回值
+ */
 void UsageFault_Handler(void);
+/**
+ * @brief 系统服务调用中断服务函数
+ * @param 无
+ * @return 无返回值
+ */
 void SVC_Handler(void);
+/**
+ * @brief 调试监控中断服务函数
+ * @param 无
+ * @return 无返回值
+ */
 void DebugMon_Handler(void);
+/**
+ * @brief 可挂起系统服务中断服务函数
+ * @param 无
+ * @return 无返回值
+ */
 void PendSV_Handler(void);
+/**
+ * @brief 系统滴答定时器中断服务函数
+ * @param 无
+ * @return 无返回值
+ */
 void SysTick_Handler(void);
 
 #ifdef __cplusplus

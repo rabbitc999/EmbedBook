@@ -19,6 +19,12 @@ static union __TestBuffer_T
 
 static int s_FailCount = 0;
 
+/**
+ * @brief  输出单条测试结果并统计失败数
+ * @param  ok 测试是否通过
+ * @param  pName 测试名称
+ * @return 无返回值
+ */
 static void Check(int ok, const char *pName)
 {
     if (ok) {
@@ -29,6 +35,11 @@ static void Check(int ok, const char *pName)
     }
 }
 
+/**
+ * @brief  验证创建内存池时各类非法参数均被拒绝
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_PoolCreateValidate(void)
 {
     MemPool_T pool;
@@ -63,6 +74,11 @@ static void Test_PoolCreateValidate(void)
     Check(Mem_GetFreeCount(&pool) == 16u, "创建：初始空闲块为 16");
 }
 
+/**
+ * @brief  验证逐块分配、池满行为及已分配块的数据保持
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_AllocAllThenFull(void)
 {
     MemPool_T pool;
@@ -116,6 +132,11 @@ static void Test_AllocAllThenFull(void)
     Check(Mem_GetFreeCount(&pool) == 16u, "整池测试：释放后空闲块恢复 16");
 }
 
+/**
+ * @brief  验证释放后的块能被再次分配，重复释放会被拒绝
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_FreeReuse(void)
 {
     MemPool_T pool;
@@ -153,6 +174,11 @@ static void Test_FreeReuse(void)
     Check(Mem_GetFreeCount(&pool) == 4u, "复用测试：空闲块恢复 4");
 }
 
+/**
+ * @brief  验证池外指针、非块首地址和空指针均不能通过释放校验
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_InvalidFree(void)
 {
     MemPool_T pool;
@@ -182,6 +208,11 @@ static void Test_InvalidFree(void)
     Check(ret == MEM_POOL_ERR_OK, "非法释放测试：正常释放");
 }
 
+/**
+ * @brief  边界测试：仅一个块的内存池也能正确申请与释放
+ * @param  无
+ * @return 无返回值
+ */
 static void Test_BoundarySingleBlock(void)
 {
     MemPool_T pool;
@@ -201,6 +232,11 @@ static void Test_BoundarySingleBlock(void)
     Check(Mem_GetFreeCount(&pool) == 1u, "单块池：空闲块恢复 1");
 }
 
+/**
+ * @brief  运行全部内存池测试用例
+ * @param  无
+ * @return 0 全部通过；1 存在失败用例
+ */
 int main(void)
 {
     Test_PoolCreateValidate();

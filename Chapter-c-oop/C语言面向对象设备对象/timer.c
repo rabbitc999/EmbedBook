@@ -9,6 +9,7 @@
 #include "timer.h"
 
 /* 私有结构体定义放在 .c 中，实现“封装” */
+/** 定时器私有状态：周期、累计节拍与超时标志 */
 struct __Timer_T
 {
     uint32_t periodMs;          /* 周期 */
@@ -18,6 +19,11 @@ struct __Timer_T
 
 static Timer_T s_Timer;         /* 静态对象池，避免 malloc */
 
+/**
+ * @brief  返回唯一的静态定时器实例并复位其状态
+ * @param  无
+ * @return 定时器对象指针
+ */
 Timer_T *Timer_Create(void)
 {
     s_Timer.periodMs = 0u;
@@ -26,6 +32,12 @@ Timer_T *Timer_Create(void)
     return &s_Timer;
 }
 
+/**
+ * @brief  设置定时器周期（毫秒）
+ * @param  pTimer 定时器对象指针
+ * @param  periodMs 定时周期
+ * @return 无返回值
+ */
 void Timer_SetPeriod(Timer_T *pTimer, uint32_t periodMs)
 {
     if (pTimer != NULL) {
@@ -33,6 +45,12 @@ void Timer_SetPeriod(Timer_T *pTimer, uint32_t periodMs)
     }
 }
 
+/**
+ * @brief  累加时间并在达到周期时置位超时标志
+ * @param  pTimer 定时器对象指针
+ * @param  elapsedMs 经过的毫秒数
+ * @return 无返回值
+ */
 void Timer_Tick(Timer_T *pTimer, uint32_t elapsedMs)
 {
     if (pTimer == NULL) {
@@ -46,6 +64,11 @@ void Timer_Tick(Timer_T *pTimer, uint32_t elapsedMs)
     }
 }
 
+/**
+ * @brief  读取并清除超时标志（一次性事件语义）
+ * @param  pTimer 定时器对象指针
+ * @return 1 表示已超时；0 表示未超时
+ */
 uint8_t Timer_IsExpired(Timer_T *pTimer)
 {
     uint8_t result = 0u;

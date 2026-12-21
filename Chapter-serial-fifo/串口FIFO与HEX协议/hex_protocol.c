@@ -12,6 +12,7 @@
 /**
  * @brief  复位解析器
  * @param  pParser 解析器句柄
+ * @return 无返回值
  */
 void Hex_ParserReset(HexParser_T *pParser)
 {
@@ -26,6 +27,7 @@ void Hex_ParserReset(HexParser_T *pParser)
  * @brief  在命令表中查找回调
  * @param  commandId 命令 ID
  * @param  pTable    命令表
+ * @return 回调函数；未找到返回 NULL
  * @retval 回调函数；未找到返回 NULL
  */
 static CmdHexCallback_T Hex_FindCallback(uint8_t commandId,
@@ -49,6 +51,7 @@ static CmdHexCallback_T Hex_FindCallback(uint8_t commandId,
  * @param  pParser 解析器
  * @param  byte    新字节
  * @param  pTable  命令表
+ * @return 1-本次收到完整帧并已分发；0-尚未收完
  * @retval 1-本次收到完整帧并已分发；0-尚未收完
  */
 uint8_t Hex_ParserFeed(HexParser_T *pParser,
@@ -85,7 +88,7 @@ uint8_t Hex_ParserFeed(HexParser_T *pParser,
             pParser->dataLength = byte;
             pParser->dataIndex = 0u;
             if (byte > HEX_MAX_DATA_LEN) {
-                Hex_ParserReset(pParser);   /* 长度非法 */
+                Hex_ParserReset(pParser);   /* 长度非法：超过缓冲区容量，必须丢弃并重新同步帧头 */
             } else if (byte == 0u) {
                 pParser->state = HEX_STATE_WAIT_CHECK;
             } else {
@@ -115,6 +118,7 @@ uint8_t Hex_ParserFeed(HexParser_T *pParser,
 
         case HEX_STATE_WAIT_TAIL2:
             if (byte == HEX_FRAME_TAIL2) {
+                // 校验和只覆盖 CMD/LEN/DATA，不含帧头帧尾，收发两端算法需一致
                 uint8_t calcCheck = pParser->commandId + pParser->dataLength;
                 uint16_t index = 0;
 
@@ -151,6 +155,7 @@ uint8_t Hex_ParserFeed(HexParser_T *pParser,
  * @param  dataLength    数据长度
  * @param  pFrame        输出帧缓冲
  * @param  frameCapacity 输出缓冲容量
+ * @return 帧长；空间不足返回 0
  * @retval 帧长；空间不足返回 0
  */
 uint16_t Hex_BuildFrame(uint8_t commandId,
@@ -166,6 +171,7 @@ uint16_t Hex_BuildFrame(uint8_t commandId,
     if ((pData == NULL) && (dataLength != 0u)) {
         return 0u;
     }
+    // 固定开销 7 字节：2 帧头 + CMD + LEN + CHECK + 2 帧尾
     if (frameCapacity < dataLength + 7u) {
         return 0u;
     }

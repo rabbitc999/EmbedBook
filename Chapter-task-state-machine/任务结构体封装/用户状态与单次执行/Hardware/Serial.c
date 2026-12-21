@@ -6,6 +6,8 @@ uint8_t Serial_RxData;		//定义串口接收的数据变量
 uint8_t Serial_RxFlag;		//定义串口接收的标志位变量
 
 /**
+ * @brief 初始化 USART1（9600-8-N-1）并使能接收中断
+ * @return 无返回值（void）
   * 函    数：串口初始化
   * 参    数：无
   * 返 回 值：无
@@ -57,6 +59,9 @@ void Serial_Init(void)
 }
 
 /**
+ * @brief 通过 USART1 发送一个字节并等待发送完成
+ * @param Byte 待发送字节
+ * @return 无返回值（void）
   * 函    数：串口发送一个字节
   * 参    数：Byte 要发送的一个字节
   * 返 回 值：无
@@ -69,6 +74,10 @@ void Serial_SendByte(uint8_t Byte)
 }
 
 /**
+ * @brief 通过 USART1 连续发送一个字节数组
+ * @param Array 数据数组首地址
+ * @param Length 长度
+ * @return 无返回值（void）
   * 函    数：串口发送一个数组
   * 参    数：Array 要发送数组的首地址
   * 参    数：Length 要发送数组的长度
@@ -84,6 +93,9 @@ void Serial_SendArray(uint8_t *Array, uint16_t Length)
 }
 
 /**
+ * @brief 通过 USART1 发送以 '\0' 结尾的字符串
+ * @param String 字符串首地址
+ * @return 无返回值（void）
   * 函    数：串口发送一个字符串
   * 参    数：String 要发送字符串的首地址
   * 返 回 值：无
@@ -98,6 +110,10 @@ void Serial_SendString(char *String)
 }
 
 /**
+ * @brief 整数幂运算（内部辅助函数，返回 X 的 Y 次方）
+ * @param X X 方向坐标或底数
+ * @param Y Y 方向坐标或指数
+ * @return 函数返回值（具体含义见实现）
   * 函    数：次方函数（内部使用）
   * 返 回 值：返回值等于X的Y次方
   */
@@ -112,6 +128,10 @@ uint32_t Serial_Pow(uint32_t X, uint32_t Y)
 }
 
 /**
+ * @brief 按指定长度逐位发送十进制数字
+ * @param Number 待显示/发送的数值
+ * @param Length 长度
+ * @return 无返回值（void）
   * 函    数：串口发送数字
   * 参    数：Number 要发送的数字，范围：0~4294967295
   * 参    数：Length 要发送数字的长度，范围：0~10
@@ -127,6 +147,10 @@ void Serial_SendNumber(uint32_t Number, uint8_t Length)
 }
 
 /**
+ * @brief printf 底层字符输出重定向到串口
+ * @param ch 待输出字符
+ * @param f 文件指针（未使用）
+ * @return 函数返回值（具体含义见实现）
   * 函    数：使用printf需要重定向的底层函数
   * 参    数：保持原始格式即可，无需变动
   * 返 回 值：保持原始格式即可，无需变动
@@ -138,6 +162,10 @@ int fputc(int ch, FILE *f)
 }
 
 /**
+ * @brief 将格式化字符串通过串口发送
+ * @param format 格式化字符串
+ * @param ... 参数 ...
+ * @return 无返回值（void）
   * 函    数：自己封装的prinf函数
   * 参    数：format 格式化字符串
   * 参    数：... 可变的参数列表
@@ -154,6 +182,8 @@ void Serial_Printf(char *format, ...)
 }
 
 /**
+ * @brief 读取并自动清除串口接收完成标志
+ * @return 函数返回值（具体含义见实现）
   * 函    数：获取串口接收标志位
   * 参    数：无
   * 返 回 值：串口接收标志位，范围：0~1，接收到数据后，标志位置1，读取后标志位自动清零
@@ -169,6 +199,8 @@ uint8_t Serial_GetRxFlag(void)
 }
 
 /**
+ * @brief 获取串口接收到的字节数据
+ * @return 函数返回值（具体含义见实现）
   * 函    数：获取串口接收的数据
   * 参    数：无
   * 返 回 值：接收的数据，范围：0~255
@@ -179,6 +211,8 @@ uint8_t Serial_GetRxData(void)
 }
 
 /**
+ * @brief USART1 接收中断服务程序：读取数据并置接收标志
+ * @return 无返回值（void）
   * 函    数：USART1中断函数
   * 参    数：无
   * 返 回 值：无

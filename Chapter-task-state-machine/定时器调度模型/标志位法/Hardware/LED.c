@@ -1,6 +1,10 @@
 #include "stm32f10x.h" // 包含STM32F10x系列微控制器的头文件
 
 // LED初始化
+/**
+ * @brief 初始化 LED 所用的 GPIO 引脚并默认熄灭
+ * @return 无返回值（void）
+ */
 void LED_Init(void)
 {
     // 1. 开启GPIO时钟
@@ -20,18 +24,30 @@ void LED_Init(void)
 }
 
 // LED1开启
+/**
+ * @brief 点亮 LED1（输出低电平）
+ * @return 无返回值（void）
+ */
 void LED1_ON(void)
 {
     GPIO_ResetBits(GPIOD, GPIO_Pin_14); // 将PD14引脚设置为低电平，点亮LED1
 }
 
 // LED1关闭
+/**
+ * @brief 熄灭 LED1（输出高电平）
+ * @return 无返回值（void）
+ */
 void LED1_OFF(void)
 {
     GPIO_SetBits(GPIOD, GPIO_Pin_14); // 将PD14引脚设置为高电平，关闭LED1
 }
 
 // LED1翻转
+/**
+ * @brief 翻转 LED1 的输出电平
+ * @return 无返回值（void）
+ */
 void LED1_Turn(void)
 {
     if (GPIO_ReadOutputDataBit(GPIOD, GPIO_Pin_14) == 0) // 检查PD14引脚的输出状态是否为低电平
@@ -45,18 +61,30 @@ void LED1_Turn(void)
 }
 
 // LED2开启
+/**
+ * @brief 点亮 LED2（输出低电平）
+ * @return 无返回值（void）
+ */
 void LED2_ON(void)
 {
     GPIO_ResetBits(GPIOD, GPIO_Pin_15); // 将PD15引脚设置为低电平，点亮LED2
 }
 
 // LED2关闭
+/**
+ * @brief 熄灭 LED2（输出高电平）
+ * @return 无返回值（void）
+ */
 void LED2_OFF(void)
 {
     GPIO_SetBits(GPIOB, GPIO_Pin_15); // 将PD15引脚设置为高电平，关闭LED2
 }
 
 // LED2翻转
+/**
+ * @brief 翻转 LED2 的输出电平
+ * @return 无返回值（void）
+ */
 void LED2_Turn(void)
 {
     if (GPIO_ReadOutputDataBit(GPIOD, GPIO_Pin_15) == 0) // 检查PD15引脚的输出状态是否为低电平
