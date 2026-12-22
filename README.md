@@ -18,8 +18,8 @@
 ├── Appendix-board-bsp/       # 附录一：开发板与 BSP 框架
 ├── README.md                 # 本文件
 ├── AGENTS.md                 # 代码规范与协作指南
-├── LICENSE.code              # 示例代码许可证（MIT）
-├── LICENSE.docs              # 教程文档许可证（GPL-3.0）
+├── LICENSE.CODE              # 许可证（MIT）
+├── LICENSE.BOOK              # 许可证（MIT）
 └── .gitignore
 ```
 
@@ -97,21 +97,15 @@ xelatex book.tex        # 第二次编译生成正确目录与引用
 
 完整规则请阅读 `AGENTS.md`。
 
-## 开源协议（双重许可）
+## 开源协议
 
-本仓库采用**双许可证**模式，以兼顾代码复用便利性与文档自由传播：
+本仓库统一采用 **MIT License**：
 
-- **示例代码**（位于 `Chapter-*/`、`Appendix-board-bsp/` 等目录下的 `.c`、`.h`、`.s`、`.ld` 等源文件）  
-  → 使用 **MIT License**（详见 [`LICENSE.code`](./LICENSE.code)）。  
-  允许自由使用、修改、分发，仅需保留版权声明。
+- **示例代码**（`Chapter-*/`、`Appendix-board-bsp/` 等目录下的 `.c`、`.h`、`.s`、`.ld` 等源文件）与 **教程正文**（`Book/chapters/` 目录及 `Book/book.tex` 等 LaTeX 文档）均使用 MIT License，详见 [`LICENSE.CODE`](./LICENSE.CODE) 与 [`LICENSE.BOOK`](./LICENSE.BOOK)。
+- **其他文件**（如 `README.md`、`AGENTS.md`）同属本项目，遵循同一 MIT 许可。
+- 允许自由使用、修改、分发（含商业用途），仅需保留版权声明与许可文本。
 
-- **教程正文**（位于 `Book/chapters/` 目录及 `Book/book.tex` 等 LaTeX 文档）  
-  → 使用 **GNU General Public License v3.0**（详见 [`LICENSE.docs`](./LICENSE.docs)）。  
-  文档衍生作品需遵守 GPL-3.0 条款。
-
-- **其他文件**（如 `README.md`、`AGENTS.md`）属于项目说明，原则上遵循上述对应协议，或按作者另行声明。
-
-> 请读者在复制、修改或再发布时，注意区分代码与文档的许可要求。
+> 请读者在复制、修改或再发布时保留相应的版权与许可声明。
 
 ---
 
