@@ -2,7 +2,7 @@
 
 本书正文中的每一段代码、每一个设计模式、每一次“塑料轮子”决策，都来自作者在真实项目中踩过的坑、烧过的板子和熬过的夜。本附录把那些散落在各章的项目片段重新串起来，形成一个完整的技术成长轨迹——从小学的机器人兴趣班，到大学的竞赛和毕业设计，再到工作后的产品开发。如果你在读正文时好奇“这些方案到底能不能跑”，本附录就是答案。
 
-注：除了早期项目，本附录的项目都可以从我的Gitee仓库（\url{https://gitee.com/rabbitc999}）获取。
+注：早期项目的仓库有的已经改名或不再公开，这里就不再给出链接了；作者当前维护的项目都放在 GitHub 主页（\url{https://github.com/rabbitc999}）上，本附录末尾的「新版项目」一节列出了其中一部分。
 
 \section{为什么要有这个附录}
 
@@ -665,3 +665,38 @@ HareParse 是一个解析器生成器。输入 \texttt{.gram} 文法定义文件
 \subsection{一句话}
 
 36 块买的不是代码，是一个人加 Agent 能干到什么程度的实证。轮子归你们了，造轮子的机器也归你们了。
+
+
+% ---------------------------------------------------------------------
+\section{新版项目（2026 年）}
+
+作者近期的项目都放在 GitHub（\url{https://github.com/rabbitc999}）上，下面按方向列出一部分。每个仓库里都有 README、构建脚本或发布包，更早的历史项目有些已经改名或不再公开，这里就不再给出链接了。
+
+\begin{table}[htbp]
+	\centering
+	\caption{新版项目一览}
+	\label{tab:app-new-projects}
+	\begin{tabularx}{\textwidth}{l l X}
+		\toprule
+		项目 & 方向 & 说明 \\
+		\midrule
+		\href{https://github.com/rabbitc999/Lepus}{Lepus} & 编程语言 & 静态类型编译型语言，编译到原生程序，无 GC、无指针、无地址算术，资源在离开作用域时确定性释放。 \\
+		\href{https://github.com/rabbitc999/HareParse}{HareParse} & 编译器工具链 & 从一份文法定义文件生成词法器、解析器和可构建工程，支持 C99 与 Rust 两种目标语言、十六种分析模式，并附带分析报告。 \\
+		\href{https://github.com/rabbitc999/VibeLang}{VibeLang} & 自然语言编程 & 自然语言 CLI 编程工具：输入一段需求描述，产出能跑、自带测试的程序。 \\
+		\href{https://github.com/rabbitc999/Haresay}{Haresay} & AI 翻译器 & 让 AI 把 Lepus 程序翻译成 Rust / Python，再由真实的 Lepus 编译器当裁判验货。 \\
+		\href{https://github.com/rabbitc999/Paraphrase}{Paraphrase} & AI 编译器 & Python 到 Python 的 AI 改写器，自己不懂语义，由 Python 解释器当裁判。 \\
+		\href{https://github.com/rabbitc999/iPage}{iPage} & Java 框架 & 注解驱动的 SQL 引擎：用一个 Java 类描述一张表，框架负责生成 SQL、适配方言、按需建表。 \\
+		\href{https://github.com/rabbitc999/iPage-IMS}{iPage-IMS} & 信息管理系统 & 基于 iPage 的低代码信息管理系统，注解即表结构、模型即页面，带内置 AI 助手。 \\
+		\href{https://github.com/rabbitc999/EmbedAiChat}{EmbedAiChat} & AI 控制台 & 用 C++17、Java、Go、Rust、C\#、Python 六种语言实现同一套接口的 AI 聊天、MCP 工具调用与 Skill 框架。 \\
+		\href{https://github.com/rabbitc999/MetroEditor}{MetroEditor} & 桌面软件 & 在电脑上画任意城市的地铁线网，内置 16 城地图，可与 Android 端互导 JSON。 \\
+		\href{https://github.com/rabbitc999/MetroView}{MetroView} & Android 应用 & 地铁线网浏览、多策略路径规划、站点打卡与通勤计算的 Android 应用。 \\
+		\href{https://github.com/rabbitc999/AiCompanion}{AiCompanion} & Android 应用 & 本地优先的 AI 伴侣，可以自己捏角色、拉强度滑块，接任意 OpenAI 兼容接口聊天。 \\
+		\href{https://github.com/rabbitc999/H7TOOL-MCP}{H7TOOL-MCP} & 嵌入式工具 & 通过 MCP 把 H7-TOOL 调试器接进 AI 客户端，支持 STM32 识别、内存读写、UART、CAN、I2C、SPI 与 SEGGER RTT。 \\
+		\href{https://github.com/rabbitc999/LUA-HAL}{LUA-HAL} & 运行时 & 基于 Lua 5.5.1 的纯 C99 解释器与字节码编译器，不用 setjmp / longjmp 与 C++ 异常。 \\
+		\href{https://github.com/rabbitc999/geo-locator}{geo-locator} & 地理工具 & 基于本地 OSM PBF 数据的地理位置查询工具，支持坐标查地名与地名查坐标。 \\
+		\href{https://github.com/rabbitc999/PDF2Word}{PDF2Word} & 文档工具 & 面向 Windows 的文档转换工具，把 PDF、图片和常见文本标记格式转成可编辑的 Word 文档。 \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+这些项目里能看到本书很多章节的影子：Lepus 与 HareParse 的运行时对应内存池、调度器与脚本引擎；MetroEditor 和 MetroView 的离线计算与数据导出沿用本书的轻量数据设计；H7TOOL-MCP 则把调试器接进了 AI 工作流。
