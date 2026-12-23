@@ -150,3 +150,8 @@ extern GuiFontInfo_T g_GuiFontGb2312_32;
 变量 / 结构体成员：缩写部分可全大写，示例：uint32_t gpioPin（常规小驼峰）、uint32_t gpioPIN（PIN 缩写全大写）、struct tagGpioInit_T { GPIO_TypeDef* port; }（GPIO 缩写全大写）；
 宏定义：仍保持全大写下划线命名，缩写自然融入，示例：#define MOTOR_PWM_CHANNEL TIM_CHANNEL_1（PWM 缩写全大写）。
 27. 指针非空比较不可以写为直接判断的形式，例如指针ptr的非空判断，只能写为if(ptr != NULL)，而不能写为if(ptr)
+
+## 文档与提交规范
+
+- **文档描述**：README 与文档的段落、介绍类文字不要用「标签：说明」式写法（`LABEL：XXX`），直接写成自然完整的句子；项目符号条目（`- **功能**：说明`）不在此限。
+- **提交信息**：用简短的中文直接说清改了什么，例如 `更新README.md`、`补充 AGENTS.md 文档规范`；不加 emoji，不写无意义的前缀（如 `feat:` / `chore:`）。
