@@ -35,6 +35,17 @@
 
 对于单人开发者，这套机制比 Git 更轻量——您不需要每次修改前手动提交，AI 会在首次修改前自动做一次增量更新。您只需要记住：改崩了就用 \texttt{RESTORE ALL} 或 \texttt{RESTORE PARTIAL} 回滚。
 
+如果项目本身已经用 Git 管理，增量备份还可以直接借用 Git 的特性，不必另写一套备份目录：
+
+\begin{itemize}
+	\item Git 的对象库本身就是按内容寻址的增量存储：每次提交只新增变化的对象，相同内容自动去重并压缩，不会整份复制；配合 \texttt{.gitignore} 排除 \texttt{./Codex-Debug}、\texttt{./Result} 等产物目录，仓库里只留下源码的快照。
+	\item 在 AI 开始改代码前做一次自动提交（或提交到独立分支），就等于记录了一次“会话基线”：回滚时可以用 \texttt{git restore --source=commit -- path} 精确恢复单个文件，也可以 \texttt{git reset --hard commit} 整体退回。每个基线再打一个标签，例如 \texttt{git tag backup/2026-12-23}，比 \texttt{./Backup} 目录更容易追溯。
+	\item 不想污染提交历史时，用 \texttt{git stash push --include-untracked -m "ai-session"} 或 \texttt{git stash create} 生成一次临时快照；需要时 \texttt{git stash apply} 取回，事后可以随时丢弃。
+	\item 只想先看一眼 AI 改了什么，\texttt{git diff}、\texttt{git status --porcelain} 就能列出变化；和按修改时间覆盖的自写备份相比，Git 还能把“这一次会话的改动”作为一个整体回滚。
+\end{itemize}
+
+当然，Git 方案的前提是项目已经纳入版本控制，而且不要把大体积二进制产物提交进去；如果只是临时目录，或者不想留下提交记录，前面那套 \texttt{./Backup} 目录仍然够用。两者可以并存：\texttt{./Backup} 负责 AI 改坏时的快速兜底，Git 负责细粒度的增量历史。
+
 \subsection{清理临时文件}
 
 AI 在调试过程中经常生成临时脚本或日志，然后“忘记”删除。要求 AI 每次任务完成后自己清理，如果清理失败必须报告，可以防止项目根目录被垃圾文件堆满，也避免您事后手动翻找。
