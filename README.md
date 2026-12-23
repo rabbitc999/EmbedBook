@@ -16,6 +16,7 @@
 │   └── book.tex              # 主文档（编译入口）
 ├── Chapter-embed-basic/ ~ Chapter-memory-hardfault/  # 对应章节示例代码
 ├── Appendix-board-bsp/       # 附录一：开发板与 BSP 框架
+├── build.sh                  # 一键构建书稿 PDF（产物输出到 dist/）
 ├── README.md                 # 本文件
 ├── AGENTS.md                 # 代码规范与协作指南
 ├── LICENSE.CODE              # 许可证（MIT）
@@ -50,7 +51,7 @@
 | 第 17 章 | 如何应对紧急的交期 | `Chapter-deadline-ai` |
 | 第 18 章 | 关于本书与作者 | `Chapter-about-author` |
 | 第 19 章 | 从备份文件夹到分支闸门 | `Chapter-branch-pipeline` |
-| 第 20 章 | 36 块的产线 | `Chapter-parser-production-line` |
+| 第 20 章 | 36 块的产线 | [HareParse](https://github.com/rabbitc999/HareParse) |
 | 附录 A | 开发板与 BSP 框架 | `Appendix-board-bsp` |
 | 附录 B | Python 语法转换器与动态类型解析 | `Chapter-script-engine`（同第 10 章） |
 | 附录 C | 深入理解协程任务管理器 | `Chapter-coroutine-scheduler`（同第 11 章） |
@@ -64,7 +65,13 @@
 
 ## 编译教程（PDF）
 
-本地编译需要 **TeX Live** 并支持 **XeLaTeX** 与中文环境：
+一键构建需要 **TeX Live** 并支持 **XeLaTeX** 与中文环境：
+
+```bash
+sh build.sh            # 用 XeLaTeX 编译两遍 Book/book.tex，产物整理到 dist/STM32_PROGRAM-book.pdf
+```
+
+也可以手动编译：
 
 ```bash
 cd Book

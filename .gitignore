@@ -131,3 +131,6 @@ FolderProfile.pubxml
 
 # Windows File
 Thumbs.db
+
+# 构建产物（build.sh 输出）
+dist/
